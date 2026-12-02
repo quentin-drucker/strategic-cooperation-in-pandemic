@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pandemic replay</title>
+<!-- Template: record_game.py replaces the REPLAY_DATA placeholder below with a recorded game. -->
+<style>
+  :root { --bg:#0b1622; --panel:#111f2e; --line:#22364a; --text:#dce6f0; --muted:#8aa0b5;
+          --blue:#4f8ff7; --yellow:#f2c84b; --black:#a3adb8; --red:#ef5b5b; --bad:#ff5c5c; --good:#4ade80; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:grid; grid-template-rows:auto 1fr auto; background:var(--bg); color:var(--text);
+         font:13px/1.4 system-ui, "Segoe UI", sans-serif; }
+  header { display:flex; gap:16px; align-items:baseline; padding:8px 14px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; }
+  #turnInfo { font-size:15px; font-weight:600; }
+  #check { margin-left:auto; padding:2px 8px; border-radius:4px; }
+  #check.ok { background:#123a24; color:var(--good); } #check.bad { background:#4a1515; color:var(--bad); cursor:pointer; }
+  main { display:grid; grid-template-columns:1fr 390px; min-height:0; }
+  svg { width:100%; height:100%; background:radial-gradient(ellipse at center, #13283d 0%, #0b1622 80%); }
+  .edge { stroke:#ffffff30; stroke-width:1; }
+  .label { fill:var(--muted); font-size:7.5px; text-anchor:middle; pointer-events:none; }
+  .city { stroke:#0b1622; stroke-width:1; }
+  .ring { fill:none; stroke-width:2.2; }
+  .ring.up { stroke:var(--bad); } .ring.down { stroke:var(--good); }
+  .qs { fill:#2f9e5b22; stroke:#2f9e5b; stroke-width:.8; stroke-dasharray:2 2; }
+  .rs { fill:#fff; stroke:#0b1622; stroke-width:.6; }
+  .cube { stroke:#0b1622; stroke-width:.5; }
+  .pawn { stroke:#0b1622; stroke-width:.8; } .pawn.active { stroke:#fff; stroke-width:1.6; }
+  aside { overflow-y:auto; border-left:1px solid var(--line); background:var(--panel); padding:10px 12px; }
+  aside h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 6px; }
+  aside h2:first-child { margin-top:0; }
+  .event { font-weight:600; font-size:14px; }
+  .log { white-space:pre-wrap; font-family:ui-monospace, Consolas, monospace; font-size:11.5px; color:var(--muted); margin:4px 0 0; }
+  .viol { color:var(--bad); margin:4px 0; } .msg { border-left:3px solid var(--blue); padding:2px 6px; margin:4px 0; }
+  .track { display:flex; gap:3px; } .track span { width:26px; text-align:center; border:1px solid var(--line); border-radius:3px; padding:1px 0; color:var(--muted); }
+  .track span.on { background:#3a5875; color:#fff; } .track span.hot { background:#6b1f1f; color:#fff; }
+  .row { display:flex; justify-content:space-between; gap:8px; margin:3px 0; }
+  .chip { display:inline-block; padding:1px 6px; margin:2px 3px 2px 0; border-radius:3px; font-size:11.5px; color:#0b1622; }
+  .chip.blue { background:var(--blue); } .chip.yellow { background:var(--yellow); } .chip.black { background:var(--black); } .chip.red { background:var(--red); }
+  .player { padding:6px 0; border-bottom:1px solid var(--line); } .player.active .name { color:#fff; text-decoration:underline; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; border:1px solid #0b1622; }
+  footer { display:flex; gap:8px; align-items:center; padding:8px 14px; border-top:1px solid var(--line); }
+  button, select { background:#1b3047; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 10px; font:inherit; cursor:pointer; }
+  button:hover { background:#24405e; } button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--yellow); }
+  input[type=range] { flex:1; }
+  #stepLabel { min-width:120px; text-align:right; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pandemic replay</h1>
+  <span id="turnInfo"></span>
+  <span id="meta" style="color:var(--muted)"></span>
+  <span id="check" role="status"></span>
+</header>
+<main>
+  <svg id="map" viewBox="0 0 1000 520" role="img" aria-label="World map with disease cubes, research stations and player pawns"></svg>
+  <aside id="side" aria-live="polite"></aside>
+</main>
+<footer>
+  <button id="first" title="First step (Home)">⏮</button>
+  <button id="prev" title="Previous step (←)">◀ Step</button>
+  <button id="play" title="Play / pause (Space)">▶ Play</button>
+  <button id="next" title="Next step (→)">Step ▶</button>
+  <button id="nextTurn" title="Next turn (↓)">Next turn ⏭</button>
+  <input type="range" id="slider" min="0" value="0" aria-label="Step">
+  <span id="stepLabel"></span>
+  <label>Speed <select id="speed"><option value="1200">slow</option><option value="500" selected>normal</option><option value="120">fast</option></select></label>
+</footer>
+<script>const DATA = /*REPLAY_DATA*/null;</script>
+<script>
+// Approximate lat/lon, nudged apart where real geography would make the board unreadable (Europe, East Asia).
+const LATLON = {
+  algiers:[34,4], atlanta:[33,-86], baghdad:[34,45], bangkok:[15,99], beijing:[41,114], bogota:[4,-74],
+  buenos_aires:[-35,-58], cairo:[29,30], chennai:[12,81], chicago:[43,-89], delhi:[30,77], essen:[55,10],
+  ho_chi_minh_city:[8,107], hong_kong:[21,113], istanbul:[41,30], jakarta:[-6,105], johannesburg:[-26,28],
+  karachi:[25,66], khartoum:[15,33], kinshasa:[-5,16], kolkata:[24,89], lagos:[6,3], lima:[-12,-77],
+  london:[54,-6], los_angeles:[32,-118], madrid:[40,-8], manila:[12,124], mexico_city:[19,-99], miami:[25,-80],
+  milan:[47,14], montreal:[47,-73], moscow:[55,40], mumbai:[18,71], new_york:[41,-70], osaka:[32,137],
+  paris:[47,1], riyadh:[23,47], san_francisco:[38,-123], santiago:[-34,-71], sao_paulo:[-23,-45], seoul:[40,128],
+  shanghai:[32,118], st_petersburg:[61,32], sydney:[-34,151], taipei:[24,126], tehran:[37,54], tokyo:[37,141],
+  washington:[38,-77],
+};
+const COLOR = { blue:'#4f8ff7', yellow:'#f2c84b', black:'#a3adb8', red:'#ef5b5b' };
+const PAWN = { MEDIC:'#f28c28', SCIENTIST:'#f5f5f5', RESEARCHER:'#a0703c', QUARANTINE_SPECIALIST:'#2f9e5b',
+               DISPATCHER:'#d6409f', OPERATIONS_EXPERT:'#8fd14f', CONTINGENCY_PLANNER:'#2bb3c0' };
+const RATE_TRACK = [2, 2, 2, 3, 3, 4, 4];
+const W = 1000, H = 520, NS = 'http://www.w3.org/2000/svg';
+const steps = DATA.steps, cities = DATA.cities;
+const colors = Object.keys(steps[0].disease_cubes), pids = Object.keys(steps[0].players);
+const svg = document.getElementById('map'), side = document.getElementById('side');
+const xy = n => { const [lat, lon] = LATLON[n]; return [(lon + 130) / 290 * W, (68 - lat) / 115 * H]; };
+const pretty = n => n.replace(/_/g, ' ');
+const chip = c => `<span class="chip ${cities[c].color}">${pretty(c)}</span>`;
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+
+// Static board: connections, then one group per city whose contents render() updates.
+const seen = new Set();
+for (const a in cities) for (const b of cities[a].connects) {
+  const key = [a, b].sort().join('|');
+  if (seen.has(key)) continue;
+  seen.add(key);
+  const [x1, y1] = xy(a), [x2, y2] = xy(b);
+  if (Math.abs(x1 - x2) > W / 2) {  // crosses the Pacific: draw each half to the map edge
+    const [l, r] = x1 < x2 ? [[x1, y1], [x2, y2]] : [[x2, y2], [x1, y1]], my = (l[1] + r[1]) / 2;
+    el('line', { x1: l[0], y1: l[1], x2: 0, y2: my, class: 'edge' });
+    el('line', { x1: r[0], y1: r[1], x2: W, y2: my, class: 'edge' });
+  } else el('line', { x1, y1, x2, y2, class: 'edge' });
+}
+const G = {};
+for (const n in cities) {
+  const [x, y] = xy(n), g = el('g', { transform: `translate(${x.toFixed(1)},${y.toFixed(1)})` });
+  G[n] = { qs: el('circle', { r: 13, class: 'qs' }, g), ring: el('circle', { r: 9.5, class: 'ring' }, g) };
+  el('circle', { r: 5.5, fill: COLOR[cities[n].color], class: 'city' }, g);
+  el('text', { y: 15, class: 'label' }, g).textContent = pretty(n);
+  G[n].rs = el('path', { d: 'M-4,-8 L0,-12 L4,-8 L4,-5 L-4,-5 Z', class: 'rs' }, g);
+  G[n].cubes = el('g', {}, g);
+  G[n].pawns = el('g', {}, g);
+  G[n].title = el('title', {}, g);
+}
+
+function render(i) {
+  const s = steps[i], p = i ? steps[i - 1] : null;
+  for (const n in cities) {
+    const c = s.cities[n], g = G[n];
+    g.rs.style.display = c.research_station ? '' : 'none';
+    g.qs.style.display = s.quarantine_cities.includes(n) ? '' : 'none';
+    g.cubes.replaceChildren();
+    let k = 0;
+    for (const col of colors) for (let j = 0; j < c.disease_cubes[col]; j++)
+      el('rect', { x: 8 + k * 5.5, y: -3, width: 5, height: 5, fill: COLOR[col], class: 'cube' }, g.cubes), k++;
+    const up = p && colors.some(col => c.disease_cubes[col] > p.cities[n].disease_cubes[col]);
+    const down = p && colors.some(col => c.disease_cubes[col] < p.cities[n].disease_cubes[col]);
+    g.ring.setAttribute('class', 'ring' + (up ? ' up' : down ? ' down' : ''));
+    g.pawns.replaceChildren();
+    g.title.textContent = `${pretty(n)} (${cities[n].color})` + colors.map(col => c.disease_cubes[col] ? ` · ${c.disease_cubes[col]} ${col}` : '').join('')
+      + (c.research_station ? ' · research station' : '');
+  }
+  pids.forEach((pid, idx) => {
+    const pl = s.players[pid], g = G[pl.location].pawns, k = g.childElementCount, active = idx === s.current_player;
+    el('circle', { cx: -10 - k * 7, cy: 0, r: active ? 5 : 4, fill: PAWN[pl.role], class: 'pawn' + (active ? ' active' : '') }, g);
+  });
+
+  const cur = s.players['p' + s.current_player];
+  document.getElementById('turnInfo').textContent = s.game_state === 'PLAYING'
+    ? `Turn ${s.game_turn} · ${pretty(cur.role)} · ${s.turn_phase}${s.turn_phase === 'ACTIONS' ? ` (${s.remaining_actions} left)` : ''}`
+    : `Game over: ${s.game_state} (turn ${s.game_turn})`;
+
+  const log = (s.game_log || '').trim();
+  const epi = s.infections, out = s.outbreaks;
+  side.innerHTML = `
+    <h2>This step</h2>
+    <div class="event">${s.event}</div>
+    ${log ? `<div class="log">${log}</div>` : ''}
+    ${(s.violations || []).map(v => `<div class="viol">⚠ Rule check: ${v}</div>`).join('')}
+    ${s.messages.length ? '<h2>Team board (agent messages)</h2>' + s.messages.map(m => `<div class="msg"><b>${pretty(m.role)}</b>: ${m.text}</div>`).join('') : ''}
+    <h2>Infection rate (epidemics drawn: ${epi}/${DATA.meta.epidemics})</h2>
+    <div class="track">${RATE_TRACK.map((r, j) => `<span class="${j === Math.min(epi, 6) ? 'on' : ''}">${r}</span>`).join('')}</div>
+    <h2>Outbreaks: ${out} / 8</h2>
+    <div class="track">${[...Array(9).keys()].map(j => `<span class="${j <= out && j ? 'hot' : ''}">${j}</span>`).join('')}</div>
+    <h2>Diseases</h2>
+    ${colors.map(c => `<div class="row"><span><span class="chip ${c}">${c}</span>${s.eradicated[c] ? 'ERADICATED' : s.cures[c] ? 'CURED' : 'not cured'}</span>
+      <span>${s.disease_cubes[c]} / 24 cubes left</span></div>`).join('')}
+    <div class="row"><span>Player deck</span><span>${s.player_deck.cards_left} cards left</span></div>
+    <h2>Players</h2>
+    ${pids.map((pid, idx) => { const pl = s.players[pid]; return `<div class="player ${idx === s.current_player ? 'active' : ''}">
+      <div class="row"><span class="name"><span class="dot" style="background:${PAWN[pl.role]}"></span>${pretty(pl.role)}</span>
+      <span>in ${pretty(pl.location)} · ${pl.cards.length}/7 cards</span></div>
+      <div>${pl.cards.map(chip).join('')}</div></div>`; }).join('')}
+    <h2>Infection discard pile (newest first)</h2>
+    <div>${s.infection_deck.discard.slice().reverse().map(chip).join('') || '<span style="color:var(--muted)">empty (just intensified)</span>'}</div>`;
+
+  slider.value = i;
+  document.getElementById('stepLabel').textContent = `step ${i} / ${steps.length - 1}`;
+}
+
+// Controls
+const slider = document.getElementById('slider'), playBtn = document.getElementById('play');
+slider.max = steps.length - 1;
+let at = 0, timer = null;
+const go = i => { at = Math.max(0, Math.min(steps.length - 1, i)); render(at); };
+const nextTurn = () => { let j = at + 1; while (j < steps.length - 1 && steps[j].kind !== 'start') j++; go(j); };
+function toggle() {
+  if (timer) { clearInterval(timer); timer = null; playBtn.textContent = '▶ Play'; return; }
+  playBtn.textContent = '❚❚ Pause';
+  timer = setInterval(() => { if (at >= steps.length - 1) toggle(); else go(at + 1); }, +document.getElementById('speed').value);
+}
+document.getElementById('first').onclick = () => go(0);
+document.getElementById('prev').onclick = () => go(at - 1);
+document.getElementById('next').onclick = () => go(at + 1);
+document.getElementById('nextTurn').onclick = nextTurn;
+playBtn.onclick = toggle;
+document.getElementById('speed').onchange = () => { if (timer) { toggle(); toggle(); } };
+slider.oninput = () => go(+slider.value);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  const keys = { ArrowRight: () => go(at + 1), ArrowLeft: () => go(at - 1), ArrowDown: nextTurn, Home: () => go(0), End: () => go(steps.length - 1), ' ': toggle };
+  if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+});
+
+// Header: game info and the rule-check verdict (click to jump to the first violation)
+const m = DATA.meta, firstBad = steps.findIndex(s => (s.violations || []).length);
+document.getElementById('meta').textContent = `${m.players} × ${m.agent} agents · ${m.epidemics} epidemics · seed ${m.seed} · result ${m.result}`;
+const check = document.getElementById('check');
+check.className = firstBad < 0 ? 'ok' : 'bad';
+check.textContent = firstBad < 0 ? `✓ Rules check passed on all ${steps.length} steps` : `⚠ ${m.violations} rule violation(s): click to jump`;
+if (firstBad >= 0) check.onclick = () => go(firstBad);
+go(0);
+</script>
+</body>
+</html>

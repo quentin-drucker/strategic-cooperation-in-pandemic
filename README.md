@@ -27,8 +27,10 @@ python record_game.py --agent talking     # planning agents that post their plan
 python record_game.py --agent heuristic --players 2 --epidemics 5 --seed 7   # instant
 ```
 
-Open the printed `verification/replays/*.html` file in a browser. Arrow keys step through the game, the down arrow jumps
-to the next turn, space plays. The panel shows each action, the engine's log, counters, hands and agent messages.
+Open the printed `verification/replays/*.html` file in a browser (works offline). Left/right arrows step, up/down jump a
+turn, space plays; the timeline marks epidemics, outbreaks and cures and can be clicked. Each step is narrated in plain
+English, with the engine's raw log, the board's tracks, every hand and the agents' messages alongside.
+For a showcase, `python record_game.py --players 2 --seed 2` records a game the planning agents win.
 
 ## Check the rules
 

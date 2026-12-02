@@ -41,7 +41,8 @@ class TalkingPlanner(PlanningPlayer):
             news = [p for p in self.board.posts[self.read_upto:] if p['role'] != self.playerrole.name]
             self.read_upto = len(self.board.posts)
             upcoming = [(action, kwargs)] + self.plan[:3]
+            moves = ', '.join(a.replace('_', ' ') + ' ' + ' '.join(str(v).replace('_', ' ') for v in k.values() if not isinstance(v, list))
+                              for a, k in upcoming)
             self.board.post(game.current_turn, self.playerrole.name,
-                            f'read {len(news)} teammate message(s); goal: {self.my_plan_name}; this turn: '
-                            + '; '.join(f'{a} {k}' for a, k in upcoming))
+                            f'Read {len(news)} teammate message(s). Goal: {self.my_plan_name.replace("_", " ")}. Plan this turn: {moves}.')
         return action, kwargs

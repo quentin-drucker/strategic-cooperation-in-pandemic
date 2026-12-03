@@ -12,7 +12,8 @@
     --ink: #e8eff5; --muted: #93a9bc; --rule: #21405c; --panel: #0b1f35; --chrome: #163352;
     --blue: #3c8dff; --yellow: #f5c518; --black: #3a4048; --red: #e8453c; --epidemic: #5dbb63;
     --bad: #ff6b5e; --good: #6fd08c;
-    --font: "Bahnschrift", "DIN Alternate", "Barlow", "Segoe UI", system-ui, sans-serif;
+    /* Bahnschrift ships with Windows, Avenir Next with macOS (DIN Alternate is bold-only on a Mac, so not used) */
+    --font: "Bahnschrift", "Avenir Next", "Segoe UI", -apple-system, system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }

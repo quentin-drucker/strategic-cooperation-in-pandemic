@@ -11,7 +11,7 @@ individual skill (rule-based, then Monte Carlo planning).
 
 | Folder | What it is |
 |---|---|
-| `paindemic/` | Game engine: [PAIndemic](https://github.com/BlopaSc/PAIndemic) by Pablo Sauma-Chacón (BSD 3-clause, see `paindemic/LICENSE.txt`), kept unmodified. Base game without event cards; random roles are drawn from Medic, Scientist, Researcher, Quarantine Specialist. |
+| `paindemic/` | Game engine: [PAIndemic](https://github.com/BlopaSc/PAIndemic) by Pablo Sauma-Chacón (BSD 3-clause, see `paindemic/LICENSE.txt`), kept unmodified except that its Unity web client (`PandemicWeb/`, for one human playing alongside the AI) was removed; `Server.py` belonged to that client and is unused. Base game without event cards; random roles are drawn from Medic, Scientist, Researcher, Quarantine Specialist. |
 | `verification/` | Our tools: game recorder, HTML replay viewer, independent rules checker, and a minimal agent-communication example. |
 
 ## Setup

@@ -3,6 +3,8 @@
 Usage (from this folder):
     python record_game.py                       # 4 planning agents, seed 1
     python record_game.py --agent talking       # 4 planning agents that post their plans to a shared board
+    python record_game.py --agent independent   # planners that ignore teammates (Independent condition)
+    python record_game.py --agent centralized   # one planner moving the whole team (Centralized condition)
     python record_game.py --agent heuristic --players 2 --epidemics 5 --seed 7
 Then open the printed replays/*.html file in a browser (arrow keys step, space plays).
 """
@@ -14,6 +16,7 @@ import time
 import repo_path  # noqa: F401  (must come before the PAIndemic imports)
 from Game import Game, GameState, TurnPhase  # noqa: E402
 from Players import RandomPlayer, HeuristicPlayer, PlanningPlayer  # noqa: E402
+from agents.planners import IndependentPlanner, centralized_team  # noqa: E402
 from city_cards import city_cards  # noqa: E402
 from rules_check import check_game  # noqa: E402
 from talking_agents import Blackboard, TalkingPlanner  # noqa: E402
@@ -31,7 +34,8 @@ def snapshot(game, kind, event, last_action=None, board=None):
 
 
 def play(players, n_epidemics=4, seed=1, roles=None, board=None, max_steps=5000):
-    """Run one game one phase at a time (same order as Game.game_turn) and return (snapshots, game)."""
+    """Run one game one phase at a time (same order as Game.game_turn) and return (snapshots, game).
+    Each action/discard snapshot's last_action also records the seconds the agent took to decide."""
     game = Game(players, epidemic_cards=n_epidemics, log_game=True)
     game.setup(players_roles=roles, seed=seed)
     snaps = [snapshot(game, 'setup', 'Setup: hands dealt, 9 cities infected, everyone in Atlanta', board=board)]
@@ -43,14 +47,18 @@ def play(players, n_epidemics=4, seed=1, roles=None, board=None, max_steps=5000)
             game.start_turn()
             kind, event = 'start', f'Turn {game.current_turn}: {role} begins (4 actions)'
         elif phase == TurnPhase.ACTIONS:
+            t = time.perf_counter()
             action, kwargs = player.request_action(game)
+            t = time.perf_counter() - t
             if not game.do_action(action, kwargs) or game.commons['error_flag']:
                 raise RuntimeError(f'{role} chose an illegal action: {action} {kwargs}')
-            kind, event, act = 'action', f'{role}: {action} {kwargs}', {'player': pid, 'action': action, 'kwargs': kwargs}
+            kind, event, act = 'action', f'{role}: {action} {kwargs}', {'player': pid, 'action': action, 'kwargs': kwargs, 'seconds': t}
         elif phase == TurnPhase.DISCARD:
+            t = time.perf_counter()
             card = player.request_discard(game)
+            t = time.perf_counter() - t
             game.do_discard(card)
-            kind, event, act = 'discard', f'{role} discards {card} (over the 7-card hand limit)', {'player': pid, 'action': 'discard', 'kwargs': {'card': card}}
+            kind, event, act = 'discard', f'{role} discards {card} (over the 7-card hand limit)', {'player': pid, 'action': 'discard', 'kwargs': {'card': card}, 'seconds': t}
         elif phase == TurnPhase.DRAW:
             game.draw_phase()
             kind, event = 'draw', f'{role} draws 2 player cards'
@@ -77,7 +85,11 @@ def write_replay(snaps, meta, out):
 
 
 def main():
-    agents = {'random': RandomPlayer, 'heuristic': HeuristicPlayer, 'planning': PlanningPlayer, 'talking': TalkingPlanner}
+    # agent name -> function building a team of n players
+    def team(cls):
+        return lambda n: [cls() for _ in range(n)]
+    agents = {'random': team(RandomPlayer), 'heuristic': team(HeuristicPlayer), 'planning': team(PlanningPlayer),
+              'independent': team(IndependentPlanner), 'centralized': centralized_team, 'talking': None}
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--agent', choices=agents, default='planning')
     ap.add_argument('--players', type=int, choices=[2, 3, 4], default=4)
@@ -87,7 +99,7 @@ def main():
     args = ap.parse_args()
 
     board = Blackboard() if args.agent == 'talking' else None
-    players = [TalkingPlanner(board) if board else agents[args.agent]() for _ in range(args.players)]
+    players = [TalkingPlanner(board) for _ in range(args.players)] if board else agents[args.agent](args.players)
     t0 = time.time()
     snaps, game = play(players, args.epidemics, args.seed, board=board)
     seconds = time.time() - t0

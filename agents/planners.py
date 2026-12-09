@@ -6,6 +6,7 @@ how teammates' upcoming turns are treated while planning:
 - Decentralized: like Independent, but each agent promises its next turn's moves on a shared Blackboard, keeps that
   promise unless it becomes impossible or a cure comes within reach, and the others plan with teammates playing
   those moves. CheapTalkPlanner announces the same way but never commits (talk without commitment).
+  GoalSharingPlanner shares goals instead of moves: the cure color it collects and the disease region it covers.
 - Centralized: one shared planner plans everyone's moves and each player follows that team plan.
 """
 from functools import partial
@@ -45,11 +46,15 @@ class IndependentPlanner(PlanningPlayer):
         """Moves teammates will play while this agent plans: none, for an independent agent."""
         return None
 
+    def chooser(self, state):
+        """(heuristic, goal test, goal name) to plan with from `state`."""
+        return self.goal_heuristic_chooser(state)
+
     def get_plan_step(self, game):
         """Next (action, kwargs) of the agent's own plan; replans every turn and phase, like the stock planner."""
         if not self.plan or self.last_planning != game.current_turn or self.last_planning_phase != game.turn_phase:
             state = solo_view(game, game.current_player, self.announced(game))
-            self.plan, self.my_plan_name = plan(state, self.goal_heuristic_chooser)
+            self.plan, self.my_plan_name = plan(state, self.chooser)
             self.last_planning, self.last_planning_phase = game.current_turn, game.turn_phase
         if not self.plan:
             raise RuntimeError(f'{self.playerrole.name} found no plan on turn {game.current_turn}')
@@ -141,6 +146,85 @@ class DecentralizedPlanner(IndependentPlanner):
             self.start_turn(game)
         elif self.plan and not is_legal(game, self.plan[0]):
             self.plan = []  # e.g. a hand-off forced a discard that took a card I needed: replan the rest of the turn
+        return self.get_plan_step(game)
+
+
+def required_cards(player):
+    """City cards of one color this player needs to discover a cure."""
+    return 4 if player.playerrole == PlayerRole.SCIENTIST else 5
+
+
+def disease_distance(game, player, colors):
+    """The player's term of the stock heuristic's disease distance (paindemic/Heuristics.py:46-48), counting only
+    cubes of `colors`: cubes where it stands plus distance-weighted cubes everywhere."""
+    cities, dist = game.cities, game.distances[player.position]
+    return sum(cities[player.position].disease_cubes[c] for c in colors) + sum(
+        dist[name] * sum(city.disease_cubes[c] for c in colors) for name, city in cities.items())
+
+
+def shared_goal_heuristic(game, me, cure_owner, regions, find_diseases=False, find_rs=False):
+    """The stock Heuristic.heuristic with two terms changed by the team's claims:
+    - cards: a color claimed for a cure counts only its claimant's hand (stock: the best hand of any player);
+    - disease distance: player `me` counts only cubes of `regions`, the colors no teammate covers.
+    With no claims and every color in `regions`, it equals the stock heuristic."""
+    h = Heuristic.heuristic(game, find_diseases=find_diseases, find_rs=find_rs)
+    for c, pid in cure_owner.items():
+        if not game.cures[c]:
+            owner = game.players[pid]
+            best = min(abs(required_cards(p) - p.colors[c]) for p in game.players)
+            h += Heuristic.wCards * (abs(required_cards(owner) - owner.colors[c]) - best)
+    cubes = game.commons['number_cubes'] * len(game.commons['colors']) - sum(game.remaining_disease_cubes.values())
+    if find_diseases and cubes > 0:
+        player = game.players[me]
+        h += Heuristic.wDistancesDiseases * (disease_distance(game, player, regions)
+                                             - disease_distance(game, player, game.commons['colors'])) / cubes
+    return h
+
+
+class GoalSharingPlanner(IndependentPlanner):
+    """Decentralized by goals: at the start of each turn the agent claims, on the shared board,
+    - a cure color it collects cards for: its best uncured color, unless a teammate claimed it and holds at least
+      as many of its cards;
+    - a disease region (color) it covers: the one with the most cubes near it that no teammate covers.
+    It plans its own moves with teammates idle, like IndependentPlanner, but scores states by the team's claims
+    (shared_goal_heuristic), so handing cards to a color's claimant pays and teammates' regions are left to them."""
+
+    def __init__(self, board):
+        super().__init__()
+        self.board = board
+        self.cure_owner, self.regions = {}, None
+
+    def claim(self, game):
+        """Read teammates' latest claims, post this agent's own, and remember the team's claims for planning."""
+        me = game.current_player
+        latest = {p['pid']: p for p in self.board.posts}
+        others = [p for pid, p in latest.items() if pid != me]
+        hand, uncured = game.players[me].colors, [c for c in game.commons['colors'] if not game.cures[c]]
+        rival = {p['cure']: game.players[p['pid']].colors[p['cure']] for p in others if p['cure']}
+        options = [c for c in uncured if hand[c] > 0 and hand[c] > rival.get(c, -1)]
+        cure = max(options, key=lambda c: hand[c]) if options else None
+        self.regions = [c for c in game.commons['colors'] if c not in {p['region'] for p in others}]
+        dist = game.distances[game.players[me].position]
+        region = max(self.regions, key=lambda c: sum(city.disease_cubes[c] / (1 + dist[name])
+                                                     for name, city in game.cities.items()))
+        self.cure_owner = {p['cure']: p['pid'] for p in others if p['cure'] and p['cure'] != cure}
+        if cure:
+            self.cure_owner[cure] = me
+        self.board.post(game.current_turn, self.playerrole.name,
+                        (f'I collect {cure} cards for its cure. ' if cure else 'I am not collecting for a cure. ')
+                        + f'I cover the {region} region.', pid=me, cure=cure, region=region)
+
+    def chooser(self, state):
+        """IndependentPlanner's goals, scored with the team's claims."""
+        heuristic, goal, name = self.goal_heuristic_chooser(state)
+        regions = self.regions or state.commons['colors']
+        return partial(shared_goal_heuristic, me=state.current_player, cure_owner=self.cure_owner, regions=regions,
+                       **heuristic.keywords), goal, name
+
+    def request_action(self, game):
+        """Return (action, kwargs) from the plan, posting this turn's claims on the turn's first action."""
+        if game.turn_phase == TurnPhase.ACTIONS and game.actions == 4:
+            self.claim(game)
         return self.get_plan_step(game)
 
 

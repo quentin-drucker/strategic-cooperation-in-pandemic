@@ -11,7 +11,8 @@ for folder in ('paindemic', 'verification'):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', folder))
 
 from Players import HeuristicPlayer, PlanningPlayer  # noqa: E402
-from agents.planners import CheapTalkPlanner, IndependentPlanner, centralized_team, decentralized_team  # noqa: E402
+from agents.planners import (CheapTalkPlanner, GoalSharingPlanner, IndependentPlanner, centralized_team,  # noqa: E402
+                             decentralized_team)
 
 # (condition, skill tier) -> function that builds a team of n players. Only the coordination differs between the
 # conditions of one tier: same engine, same search budget, same seeds.
@@ -20,6 +21,7 @@ TEAMS = {
     ('independent', 'planning'): lambda n: [IndependentPlanner() for _ in range(n)],
     ('decentralized', 'planning'): decentralized_team,
     ('cheap_talk', 'planning'): lambda n: decentralized_team(n, CheapTalkPlanner),  # talk without commitment
+    ('goal_sharing', 'planning'): lambda n: decentralized_team(n, GoalSharingPlanner),  # claims, not moves
     ('centralized', 'planning'): centralized_team,
     ('implicit', 'planning'): lambda n: [PlanningPlayer() for _ in range(n)],  # stock PAIndemic planner
 }

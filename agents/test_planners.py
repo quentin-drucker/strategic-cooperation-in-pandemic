@@ -6,7 +6,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import agents  # noqa: E402,F401  (puts paindemic/ on sys.path)
 from Game import Game, Player, TurnPhase  # noqa: E402
 from Players import PlanningPlayer  # noqa: E402
-from agents.planners import split_turn  # noqa: E402
+from agents.planners import shared_goal_heuristic, split_turn  # noqa: E402
+from Heuristics import Heuristic  # noqa: E402
 from agents.search import solo_view, team_astar  # noqa: E402
 
 
@@ -48,6 +49,21 @@ def test_split_turn_counts_moves_not_discards():
     assert split_turn(steps[:2], 4) == (steps[:2], [])
 
 
+def test_shared_goal_heuristic():
+    """No claims and every region: the stock heuristic. A cure claim by the player holding fewer cards of that color
+    makes the state look worse (cards counted in the wrong hand); leaving a region to a teammate changes the score."""
+    game = new_game(2)
+    colors = game.commons['colors']
+    for flags in ({'find_diseases': True}, {'find_rs': True}):
+        assert shared_goal_heuristic(game, 0, {}, colors, **flags) == Heuristic.heuristic(game, **flags)
+    c = max(colors, key=lambda c: abs(game.players[0].colors[c] - game.players[1].colors[c]))
+    weaker = min((0, 1), key=lambda p: game.players[p].colors[c])
+    assert shared_goal_heuristic(game, 0, {c: weaker}, colors) > Heuristic.heuristic(game)
+    infected = next(c for c in colors if game.remaining_disease_cubes[c] < game.commons['number_cubes'])
+    others = [x for x in colors if x != infected]
+    assert shared_goal_heuristic(game, 0, {}, others, find_diseases=True) != Heuristic.heuristic(game, find_diseases=True)
+
+
 def test_team_astar_keeps_every_players_steps():
     """The survive goal spans two turns, so a centralized plan holds steps for two different players."""
     game = new_game(2)
@@ -60,5 +76,6 @@ if __name__ == '__main__':
     test_solo_view_skips_teammates()
     test_solo_view_plays_announced_moves()
     test_split_turn_counts_moves_not_discards()
+    test_shared_goal_heuristic()
     test_team_astar_keeps_every_players_steps()
     print('agents self-checks passed')

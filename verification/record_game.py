@@ -6,6 +6,7 @@ Usage (from this folder):
     python record_game.py --agent independent   # planners that ignore teammates (Independent condition)
     python record_game.py --agent decentralized # planners that promise their next moves (Decentralized condition)
     python record_game.py --agent cheap_talk    # planners that announce their next moves but don't commit to them
+    python record_game.py --agent goal_sharing  # planners that claim a cure color and a region to cover
     python record_game.py --agent centralized   # one planner moving the whole team (Centralized condition)
     python record_game.py --agent heuristic --players 2 --epidemics 5 --seed 7
 Then open the printed replays/*.html file in a browser (arrow keys step, space plays).
@@ -18,7 +19,8 @@ import time
 import repo_path  # noqa: F401  (must come before the PAIndemic imports)
 from Game import Game, GameState, TurnPhase  # noqa: E402
 from Players import RandomPlayer, HeuristicPlayer, PlanningPlayer  # noqa: E402
-from agents.planners import CheapTalkPlanner, IndependentPlanner, centralized_team, decentralized_team  # noqa: E402
+from agents.planners import (CheapTalkPlanner, GoalSharingPlanner, IndependentPlanner, centralized_team,  # noqa: E402
+                             decentralized_team)
 from city_cards import city_cards  # noqa: E402
 from rules_check import check_game  # noqa: E402
 from talking_agents import Blackboard, TalkingPlanner  # noqa: E402
@@ -101,6 +103,7 @@ def main():
     agents = {'random': team(RandomPlayer), 'heuristic': team(HeuristicPlayer), 'planning': team(PlanningPlayer),
               'independent': team(IndependentPlanner), 'decentralized': decentralized_team,
               'cheap_talk': lambda n: decentralized_team(n, CheapTalkPlanner),
+              'goal_sharing': lambda n: decentralized_team(n, GoalSharingPlanner),
               'centralized': centralized_team, 'talking': None}
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--agent', choices=agents, default='planning')

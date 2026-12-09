@@ -12,7 +12,7 @@ for folder in ('paindemic', 'verification'):
 
 from Players import HeuristicPlayer, PlanningPlayer  # noqa: E402
 from agents.planners import (CheapTalkPlanner, GoalSharingPlanner, IndependentPlanner, centralized_team,  # noqa: E402
-                             decentralized_team)
+                             decentralized_team, own_hand_chooser)
 
 # (condition, skill tier) -> function that builds a team of n players. Only the coordination differs between the
 # conditions of one tier: same engine, same search budget, same seeds.
@@ -23,6 +23,7 @@ TEAMS = {
     ('cheap_talk', 'planning'): lambda n: decentralized_team(n, CheapTalkPlanner),  # talk without commitment
     ('goal_sharing', 'planning'): lambda n: decentralized_team(n, GoalSharingPlanner),  # claims, not moves
     ('centralized', 'planning'): centralized_team,
+    ('centralized_own_hand', 'planning'): lambda n: centralized_team(n, own_hand_chooser),  # confound test
     ('implicit', 'planning'): lambda n: [PlanningPlayer() for _ in range(n)],  # stock PAIndemic planner
 }
 

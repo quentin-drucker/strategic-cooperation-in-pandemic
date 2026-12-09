@@ -241,6 +241,17 @@ def decentralized_team(n, cls=DecentralizedPlanner):
     return [cls(board) for _ in range(n)]
 
 
+def own_hand_chooser(game):
+    """PlanningPlayer.goal_heuristic_chooser without counting on teammates: it goes for a cure only when the player to
+    move already holds one, as IndependentPlanner does; otherwise the stock two-turn "survive" goal. Used to test
+    whether Centralized's edge comes from that cure rule rather than from planning for the whole team."""
+    heuristic, goal, name = IndependentPlanner.goal_heuristic_chooser(game)
+    if name == 'survive':
+        heuristic = partial(Heuristic.heuristic, find_diseases=True)
+        goal = partial(PlanningPlayer.goal_get_2_next, turn=game.current_turn + 2)
+    return heuristic, goal, name
+
+
 class CentralPlanner:
     """Centralized condition: one plan for the whole team, kept here and shared by every CentralizedPlayer.
     (The engine copies Player objects on every action, so shared state cannot live on the players.)
@@ -251,7 +262,8 @@ class CentralPlanner:
     - it only aims to survive, but a draw now lets the player to move go for a cure.
     """
 
-    def __init__(self):
+    def __init__(self, chooser=PlanningPlayer.goal_heuristic_chooser):
+        self.chooser = chooser  # (heuristic, goal test, goal name) for a planning state
         self.plan = []  # [(pid, (action, kwargs)), ...]
         self.goal = None
         self.made_at = None  # (epidemics, outbreaks) when the plan was made
@@ -266,12 +278,12 @@ class CentralPlanner:
             return True
         if (game.infection_counter, game.outbreak_counter) != self.made_at:
             return True
-        return self.goal == 'survive' and PlanningPlayer.goal_heuristic_chooser(game)[2] == 'discover_cure'
+        return self.goal == 'survive' and self.chooser(game)[2] == 'discover_cure'
 
     def next_step(self, game):
         """The (action, kwargs) the player to move should take, replanning first if the plan broke."""
         if self.broken(game):
-            self.plan, self.goal = plan(game.copy(randomize=True), PlanningPlayer.goal_heuristic_chooser, team_astar)
+            self.plan, self.goal = plan(game.copy(randomize=True), self.chooser, team_astar)
             self.made_at = (game.infection_counter, game.outbreak_counter)
             self.plans_made += 1
             if not self.plan:
@@ -295,7 +307,7 @@ class CentralizedPlayer(Player):
         return self.planner.next_step(game)[1]['discard']
 
 
-def centralized_team(n):
-    """n CentralizedPlayers sharing one fresh CentralPlanner."""
-    planner = CentralPlanner()
+def centralized_team(n, chooser=PlanningPlayer.goal_heuristic_chooser):
+    """n CentralizedPlayers sharing one fresh CentralPlanner that picks goals with `chooser`."""
+    planner = CentralPlanner(chooser)
     return [CentralizedPlayer(planner) for _ in range(n)]

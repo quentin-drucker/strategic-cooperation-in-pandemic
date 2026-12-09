@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import agents  # noqa: E402,F401  (puts paindemic/ on sys.path)
 from Game import Game, Player, TurnPhase  # noqa: E402
 from Players import PlanningPlayer  # noqa: E402
+from agents.planners import split_turn  # noqa: E402
 from agents.search import solo_view, team_astar  # noqa: E402
 
 
@@ -40,6 +41,13 @@ def test_solo_view_plays_announced_moves():
     assert state.players[mate].position == target, state.players[mate].position
 
 
+def test_split_turn_counts_moves_not_discards():
+    """A turn is 4 moves; a discard in between belongs to the turn but does not use up a move."""
+    steps = [('drive_ferry', 1), ('discard', 2), ('treat_disease', 3), ('drive_ferry', 4), ('drive_ferry', 5), ('x', 6)]
+    assert split_turn(steps, 4) == (steps[:5], steps[5:])
+    assert split_turn(steps[:2], 4) == (steps[:2], [])
+
+
 def test_team_astar_keeps_every_players_steps():
     """The survive goal spans two turns, so a centralized plan holds steps for two different players."""
     game = new_game(2)
@@ -51,5 +59,6 @@ def test_team_astar_keeps_every_players_steps():
 if __name__ == '__main__':
     test_solo_view_skips_teammates()
     test_solo_view_plays_announced_moves()
+    test_split_turn_counts_moves_not_discards()
     test_team_astar_keeps_every_players_steps()
     print('agents self-checks passed')

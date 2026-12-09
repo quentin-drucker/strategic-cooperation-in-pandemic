@@ -23,6 +23,7 @@ TEAMS = [
     (('decentralized', 'planning'), 'Planning, decentralized', '#00b894'),
     (('centralized', 'planning'), 'Planning, centralized', '#f2a600'),
     (('implicit', 'planning'), 'Planning, PAIndemic original', '#ee7fac'),
+    (('cheap_talk', 'planning'), 'Planning, talk without commitment', '#008a17'),
 ]
 TEXT, MUTED, GRID = '#191919', '#666666', '#e6e6e6'
 

@@ -4,7 +4,8 @@ Usage (from this folder):
     python record_game.py                       # 4 planning agents, seed 1
     python record_game.py --agent talking       # 4 planning agents that post their plans to a shared board
     python record_game.py --agent independent   # planners that ignore teammates (Independent condition)
-    python record_game.py --agent decentralized # planners that post their next moves (Decentralized condition)
+    python record_game.py --agent decentralized # planners that promise their next moves (Decentralized condition)
+    python record_game.py --agent cheap_talk    # planners that announce their next moves but don't commit to them
     python record_game.py --agent centralized   # one planner moving the whole team (Centralized condition)
     python record_game.py --agent heuristic --players 2 --epidemics 5 --seed 7
 Then open the printed replays/*.html file in a browser (arrow keys step, space plays).
@@ -17,7 +18,7 @@ import time
 import repo_path  # noqa: F401  (must come before the PAIndemic imports)
 from Game import Game, GameState, TurnPhase  # noqa: E402
 from Players import RandomPlayer, HeuristicPlayer, PlanningPlayer  # noqa: E402
-from agents.planners import IndependentPlanner, centralized_team, decentralized_team  # noqa: E402
+from agents.planners import CheapTalkPlanner, IndependentPlanner, centralized_team, decentralized_team  # noqa: E402
 from city_cards import city_cards  # noqa: E402
 from rules_check import check_game  # noqa: E402
 from talking_agents import Blackboard, TalkingPlanner  # noqa: E402
@@ -99,6 +100,7 @@ def main():
         return lambda n: [cls() for _ in range(n)]
     agents = {'random': team(RandomPlayer), 'heuristic': team(HeuristicPlayer), 'planning': team(PlanningPlayer),
               'independent': team(IndependentPlanner), 'decentralized': decentralized_team,
+              'cheap_talk': lambda n: decentralized_team(n, CheapTalkPlanner),
               'centralized': centralized_team, 'talking': None}
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--agent', choices=agents, default='planning')

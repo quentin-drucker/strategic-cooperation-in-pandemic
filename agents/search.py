@@ -40,23 +40,36 @@ class SoloView(Game):
         assert skipDraws, 'teammates are skipped without their draws and infections, so ours must be skipped too'
         result = super().get_neighbors(skipDraws)
         for _, g, _ in result:
-            changed = False
-            while g.current_player != self.me and g.turn_phase in (TurnPhase.ACTIONS, TurnPhase.DRAW):
-                changed = True
-                for action, kwargs in self.announced.get((g.current_player, g.current_turn), ()):
-                    if g.turn_phase != TurnPhase.ACTIONS:
-                        break
-                    if kwargs in g.players[g.current_player].available_actions(g).get(action, []):
-                        g.do_action(action, kwargs)
-                if g.turn_phase not in (TurnPhase.ACTIONS, TurnPhase.DRAW):
-                    break  # the game was won, or someone must discard: a decision the search makes
-                g.current_player = (g.current_player + 1) % len(g.players)
-                g.current_turn += 1
-                g.turn_phase = TurnPhase.NEW
-                g.start_turn()
-            if changed:
-                g.id = hash(g.get_id())
+            if g.current_player != self.me:
+                play_teammates(g, self.me, self.announced)
         return result
+
+
+def is_legal(game, step):
+    """True if step = (action, kwargs) is a legal move for the player to move in `game`."""
+    action, kwargs = step
+    return kwargs in game.players[game.current_player].available_actions(game).get(action, [])
+
+
+def play_teammates(g, me, announced):
+    """Advance planning copy `g` (at a teammate's turn, or at the end of `me`'s turn) to `me`'s next turn: each
+    teammate on the way plays the moves `announced` for it, skipping any no longer legal, and the rest of its turn
+    passes without draws or infections. Stops early if the game ends or someone must discard."""
+    while g.turn_phase in (TurnPhase.ACTIONS, TurnPhase.DRAW) and not (
+            g.current_player == me and g.turn_phase == TurnPhase.ACTIONS):
+        if g.turn_phase == TurnPhase.ACTIONS:
+            for step in announced.get((g.current_player, g.current_turn), ()):
+                if g.turn_phase != TurnPhase.ACTIONS:
+                    break
+                if is_legal(g, step):
+                    g.do_action(*step)
+            if g.turn_phase not in (TurnPhase.ACTIONS, TurnPhase.DRAW):
+                break  # the game was won, or someone must discard: a decision the search makes
+        g.current_player = (g.current_player + 1) % len(g.players)
+        g.current_turn += 1
+        g.turn_phase = TurnPhase.NEW
+        g.start_turn()
+    g.id = hash(g.get_id())
 
 
 def solo_view(game, me, announced=None):

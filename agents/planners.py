@@ -3,8 +3,9 @@
 All use the stock PlanningPlayer machinery (A* + Monte Carlo rollouts over card draws, same budget) and differ only in
 how teammates' upcoming turns are treated while planning:
 - Independent: teammates do nothing (SoloView), and the goal chooser counts only the agent's own hand.
-- Decentralized: like Independent, but each agent posts its next turn's moves on a shared Blackboard, and the others
-  plan with teammates playing those moves.
+- Decentralized: like Independent, but each agent promises its next turn's moves on a shared Blackboard, keeps that
+  promise unless it becomes impossible or a cure comes within reach, and the others plan with teammates playing
+  those moves. CheapTalkPlanner announces the same way but never commits (talk without commitment).
 - Centralized: one shared planner plans everyone's moves and each player follows that team plan.
 """
 from functools import partial
@@ -12,7 +13,7 @@ from functools import partial
 from Game import Player, PlayerRole, TurnPhase
 from Heuristics import Heuristic
 from Players import PlanningPlayer
-from agents.search import plan, solo_view, team_astar
+from agents.search import is_legal, plan, play_teammates, solo_view, team_astar
 from talking_agents import Blackboard
 
 
@@ -61,9 +62,31 @@ def describe(moves):
                                                        if not isinstance(v, list)) for a, k in moves) or 'nothing'
 
 
+def split_turn(steps, actions):
+    """Split planned steps into (this turn's steps, the rest): the turn ends after `actions` moves (discards are
+    not moves)."""
+    done = 0
+    for i, (action, _) in enumerate(steps):
+        if action != Player.discard.__name__:
+            done += 1
+            if done == actions:
+                return steps[:i + 1], steps[i + 1:]
+    return steps, []
+
+
 class DecentralizedPlanner(IndependentPlanner):
-    """Plans its own moves only, but with teammates playing the moves they announced on the shared board.
-    At the start of each of its turns it posts its goal and the moves it plans for its next turn."""
+    """Plans its own moves only, with teammates playing the moves they promised on the shared board.
+
+    At the start of each of its turns it plays the moves it promised for this turn, unless the promise broke: a move
+    is no longer legal, or it was a "survive" plan and the agent can now go for a cure. Its planning call then goes to
+    its next turn, and it posts that turn's moves as its new promise. Without a standing promise it plans this turn
+    and the next, like IndependentPlanner, plays the first and promises the second.
+
+    Unlike CentralPlanner, an epidemic or outbreak does not break a promise: a promise spans a whole round of turns,
+    so in 4-player games nearly every promise would break and teammates could rely on none of them.
+    """
+
+    keeps_promises = True
 
     def __init__(self, board):
         super().__init__()
@@ -71,25 +94,67 @@ class DecentralizedPlanner(IndependentPlanner):
 
     def announced(self, game):
         """{(pid, turn): moves} from the board; a later post for the same turn replaces an earlier one."""
-        return {(p['pid'], p['for_turn']): p['moves'] for p in self.board.posts if p['for_turn'] > game.current_turn}
+        return {(p['pid'], p['for_turn']): p['moves'] for p in self.board.posts if p['for_turn'] >= game.current_turn}
+
+    def kept_promise(self, game, announced):
+        """(promised moves, planning copy of the game right after them) if this agent's promise for this turn still
+        holds, else ([], None)."""
+        me = game.current_player
+        if not self.keeps_promises:
+            return [], None
+        post = next((p for p in reversed(self.board.posts) if p['pid'] == me and p['for_turn'] == game.current_turn), None)
+        if not post or not post['moves']:
+            return [], None
+        if post['goal'] == 'survive' and self.goal_heuristic_chooser(game)[2] == 'discover_cure':
+            return [], None
+        state = solo_view(game, me, announced)
+        for step in post['moves']:
+            if state.turn_phase != TurnPhase.ACTIONS or not is_legal(state, step):
+                return [], None
+            state.do_action(*step)
+        return post['moves'], state
+
+    def start_turn(self, game):
+        """Settle this turn's moves (the kept promise, topped up by planning) and post the next turn's promise."""
+        me, announced = game.current_player, self.announced(game)
+        promised, state = self.kept_promise(game, announced)
+        if state is None:
+            state = solo_view(game, me, announced)
+        elif state.turn_phase == TurnPhase.DRAW:  # the promise used the whole turn: plan from my next turn
+            play_teammates(state, me, announced)
+        path, self.my_plan_name = [], 'survive'
+        if state.current_player == me and state.turn_phase == TurnPhase.ACTIONS:
+            path, self.my_plan_name = plan(state, self.goal_heuristic_chooser)
+        self.plan, rest = split_turn(promised + path, game.actions)
+        self.last_planning, self.last_planning_phase = game.current_turn, game.turn_phase
+        next_moves = [s for s in rest if s[0] != self.discard.__name__][:4]
+        for_turn = game.current_turn + len(game.players)
+        self.board.post(game.current_turn, self.playerrole.name,
+                        f'{"Keeping my promise" if promised else "New plan"}. Goal: {self.my_plan_name.replace("_", " ")}. '
+                        f'This turn: {describe([s for s in self.plan if s[0] != self.discard.__name__])}. '
+                        f'I promise for my next turn (turn {for_turn}): {describe(next_moves)}.',
+                        pid=me, for_turn=for_turn, moves=next_moves, goal=self.my_plan_name)
 
     def request_action(self, game):
-        """Return (action, kwargs) from the plan; on the turn's first action, also announce the next turn's moves."""
-        step = self.get_plan_step(game)
-        if game.turn_phase == TurnPhase.ACTIONS and game.actions == 4:  # always a fresh plan at a turn's start
-            moves = [s for s in [step] + self.plan if s[0] != self.discard.__name__]
-            for_turn = game.current_turn + len(game.players)
-            self.board.post(game.current_turn, self.playerrole.name,
-                            f'Goal: {self.my_plan_name.replace("_", " ")}. This turn: {describe(moves[:4])}. '
-                            f'Next turn (turn {for_turn}): {describe(moves[4:8])}.',
-                            pid=game.current_player, for_turn=for_turn, moves=moves[4:8])
-        return step
+        """Return (action, kwargs) from this turn's plan, settling the turn and promising the next on its first action."""
+        if game.turn_phase == TurnPhase.ACTIONS and game.actions == 4:
+            self.start_turn(game)
+        elif self.plan and not is_legal(game, self.plan[0]):
+            self.plan = []  # e.g. a hand-off forced a discard that took a card I needed: replan the rest of the turn
+        return self.get_plan_step(game)
 
 
-def decentralized_team(n):
-    """n DecentralizedPlanners sharing one fresh Blackboard."""
+class CheapTalkPlanner(DecentralizedPlanner):
+    """Announces its next turn's moves like DecentralizedPlanner but replans from scratch every turn, so its
+    announcements are not commitments (talk without commitment: only about 58% of announced moves get played)."""
+
+    keeps_promises = False
+
+
+def decentralized_team(n, cls=DecentralizedPlanner):
+    """n DecentralizedPlanners (or `cls`) sharing one fresh Blackboard."""
     board = Blackboard()
-    return [DecentralizedPlanner(board) for _ in range(n)]
+    return [cls(board) for _ in range(n)]
 
 
 class CentralPlanner:
@@ -112,8 +177,8 @@ class CentralPlanner:
         """True if the team plan can no longer be followed from `game` (see the class docstring)."""
         if not self.plan:
             return True
-        pid, (action, kwargs) = self.plan[0]
-        if pid != game.current_player or kwargs not in game.players[pid].available_actions(game).get(action, []):
+        pid, step = self.plan[0]
+        if pid != game.current_player or not is_legal(game, step):
             return True
         if (game.infection_counter, game.outbreak_counter) != self.made_at:
             return True

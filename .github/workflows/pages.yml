@@ -1,0 +1,45 @@
+# pages.yml: publish the project website (site/) to GitHub Pages on every push to main.
+# Builds _site/ with site/build_site.py (standard library only), then deploys it.
+# One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
+# Note: Pages on a private repository needs a paid GitHub plan; on a free plan the repository must be public.
+
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site folder
+        run: python site/build_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

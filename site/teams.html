@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  teams.html: chapter 3, the eight computer teams. An atlas places each team by skill and coordination; choosing
+  one opens its dossier (js/teams.js). Then communication vs commitment, and a comparison matrix.
+  Every description follows the code in agents/ and paindemic/Players.py, not the team names.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The teams | Strategic Cooperation in Pandemic</title>
+  <meta name="description" content="The eight computer teams compared in the study: how each chooses moves, what it says to teammates, whether it keeps its word, and who decides.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/common.js"></script>
+  <script type="module" src="js/teams.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main id="main">
+    <header class="chapter-band">
+      <div class="chapter-band__inner">
+        <span class="chapter-band__no" aria-hidden="true">3</span>
+        <div>
+          <h1>The teams</h1>
+          <p class="chapter-band__lede">Eight computer teams. Within the planning teams, every player has the same brain and the same thinking time; only the way they deal with teammates changes.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <h2>Two kinds of player</h2>
+      <p class="lede">
+        A <strong>rule-based</strong> player looks one action ahead: it tries every legal action, scores the position each one
+        leads to, and takes the best. A <strong>planning</strong> player searches whole sequences of actions toward a goal and
+        simulates the cards still to come before it commits to one.
+      </p>
+      <figure class="figure" aria-labelledby="fig-brains">
+        <svg viewBox="0 0 760 230" role="img" aria-label="Flowchart comparing the two kinds of player. Rule-based: list every legal action, score each resulting position, take the best action, repeat next action. Planning: choose a goal, search sequences of actions toward it, test the best plans against simulated card draws, carry out the plan's next action, plan again next turn.">
+          <g font-family="Big Shoulders, sans-serif">
+            <text x="0" y="22" font-size="20" font-weight="750" fill="#14202A">Rule-based</text>
+            <text x="0" y="142" font-size="20" font-weight="750" fill="#14202A">Planning</text>
+            <g font-size="15" font-weight="600" fill="#14202A">
+              <rect x="0" y="36" width="190" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="95" y="64" text-anchor="middle">list every legal action</text>
+              <rect x="230" y="36" width="190" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="325" y="64" text-anchor="middle">score each next position</text>
+              <rect x="460" y="36" width="160" height="46" rx="6" fill="#14202A"/><text x="540" y="64" text-anchor="middle" fill="#F5F6F1">take the best one</text>
+              <rect x="0" y="156" width="130" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="65" y="184" text-anchor="middle">choose a goal</text>
+              <rect x="160" y="156" width="170" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="245" y="178" text-anchor="middle">search action</text><text x="245" y="194" text-anchor="middle">sequences (A*)</text>
+              <rect x="360" y="156" width="190" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="455" y="178" text-anchor="middle">test plans on 100</text><text x="455" y="194" text-anchor="middle">simulated card draws</text>
+              <rect x="580" y="156" width="170" height="46" rx="6" fill="#14202A"/><text x="665" y="178" text-anchor="middle" fill="#F5F6F1">play the plan's</text><text x="665" y="194" text-anchor="middle" fill="#F5F6F1">next action</text>
+            </g>
+            <g stroke="#14202A" stroke-width="2" fill="none"><path d="M190 59h36M420 59h36M130 179h26M330 179h26M550 179h26"/></g>
+            <g fill="#14202A"><path d="M226 54l8 5-8 5zM456 54l8 5-8 5zM156 174l8 5-8 5zM356 174l8 5-8 5zM576 174l8 5-8 5z"/></g>
+            <text x="640" y="64" font-size="14" fill="#3F4C57">then again, one</text><text x="640" y="80" font-size="14" fill="#3F4C57">action at a time</text>
+            <text x="245" y="225" font-size="14" fill="#3F4C57" text-anchor="middle">goal: discover a cure, or survive until the next turn</text>
+          </g>
+        </svg>
+        <figcaption class="figure__caption" id="fig-brains"><b>Figure 6.</b> How each kind of player picks an action. Planning players get the same budget for every plan: 3,500 searched positions and 100 simulated draws, PAIndemic's own settings.</figcaption>
+      </figure>
+
+      <h2>Eight teams on one map</h2>
+      <p>
+        Each team below sits where it belongs on the two dials from chapter 2. Choose a team to read its file: how it picks
+        moves, what it tells teammates, whether it keeps its word, and why it is in the study. The color and icon of each
+        team stay the same in every chart on this site.
+      </p>
+
+      <section class="atlas full" aria-label="Team atlas">
+        <div class="atlas__grid" id="atlas">
+          <span></span>
+          <span class="atlas__axis">No coordination</span>
+          <span class="atlas__axis">Messages</span>
+          <span class="atlas__axis">Imagined team plan</span>
+          <span class="atlas__axis">One planner</span>
+          <span class="atlas__axis atlas__axis--row">Planning</span>
+          <div class="atlas__cell" data-cell="planning-none"></div>
+          <div class="atlas__cell" data-cell="planning-talk"></div>
+          <div class="atlas__cell" data-cell="planning-implicit"></div>
+          <div class="atlas__cell" data-cell="planning-central"></div>
+          <span class="atlas__axis atlas__axis--row">Rule-based</span>
+          <div class="atlas__cell" data-cell="rule-none"></div>
+          <div class="atlas__cell atlas__cell--empty">Rule-based players that share goals: in progress</div>
+          <div class="atlas__cell atlas__cell--empty">Not part of the design</div>
+          <div class="atlas__cell atlas__cell--empty">Rule-based team with one goal-setter: in progress</div>
+        </div>
+        <article class="dossier" id="dossier" aria-live="polite"></article>
+      </section>
+
+      <h2>Talking is not the same as promising</h2>
+      <p>
+        Three teams send messages, and the difference between two of them is the most important idea on this page. Both
+        post the moves they plan for their next turn. The difference is what happens when that turn arrives.
+      </p>
+      <div class="promise wide" id="promise">
+        <div class="promise__case" style="--c:var(--t-cheap-talk)">
+          <h3 id="cheap-title"></h3>
+          <div class="bubble"><b>Medic, turn 6:</b> "Next turn I will drive to Paris and treat blue three times."</div>
+          <p>Teammates plan around that announcement. But when turn 10 comes, the Medic plans again from scratch, and the new plan may go somewhere else. The announcement was only talk.</p>
+          <div class="kept"><div class="kept__bar"><i data-w="58"></i></div><b>58%</b></div>
+          <p class="chart-note">of announced moves were actually played</p>
+        </div>
+        <div class="promise__case" style="--c:var(--t-decentralized)">
+          <h3 id="promise-title"></h3>
+          <div class="bubble"><b>Medic, turn 6:</b> "I promise that next turn I will drive to Paris and treat blue three times."</div>
+          <p>Teammates plan around it, and on turn 10 the Medic plays it. It breaks a promise only if a move has become impossible or it can now discover a cure. The cost: a promise made a whole round ago can be out of date.</p>
+          <div class="kept"><div class="kept__bar"><i data-w="86"></i></div><b>86%</b></div>
+          <p class="chart-note">of promised moves were actually played</p>
+        </div>
+      </div>
+      <p>
+        In game theory, messages that cost nothing and bind nobody are called <em>cheap talk</em>. Because our players all
+        want the same result, nobody lies. Cheap talk can still fail here for a different reason: a teammate who plans
+        around an announcement is relying on a plan the speaker may drop. A promise makes the message reliable but freezes
+        a plan made with old information. Comparing the two teams separates the value of the message from the value of the
+        commitment.
+      </p>
+
+      <h2>Side by side</h2>
+      <div class="table-wrap wide">
+        <table class="data-table" id="matrix">
+          <caption>What defines each team</caption>
+          <thead>
+            <tr><th scope="col">Team</th><th scope="col">Looks ahead</th><th scope="col">Teammates' moves while planning</th><th scope="col">Sends</th><th scope="col">Keeps its word</th><th scope="col">Who decides</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="chart-note">
+        Every team sees only what real players could know: the board, every player's hand (hands are open in Pandemic) and the discard piles, but not the order of the shuffled decks.
+        Before every search, planners replace the unknown order with a random one that fits what has been seen.
+      </p>
+    </div>
+    <!-- next -->
+  </main>
+  <!-- footer -->
+</body>
+</html>

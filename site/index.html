@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  index.html: the cover. A real recorded game replays on the world map (js/hero.js), then the question,
+  the short answer so far, and the chapter list. The header, footer and chapter list are filled in by build_site.py.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strategic Cooperation in Pandemic</title>
+  <meta name="description" content="A COM 313 research project: do teams of computer players win the cooperative board game Pandemic through individual skill or through coordination?">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/common.js"></script>
+  <script type="module" src="js/hero.js"></script>
+</head>
+<body>
+  <!-- header -->
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="hero__map" id="hero-map" preserveAspectRatio="xMidYMid slice" role="img"
+           aria-label="World map of the 48 cities in Pandemic, replaying a recorded game: disease cubes appear in cities, the team's four pawns move between them, and the four cures are discovered one by one."></svg>
+      <div class="hero__inner">
+        <div>
+          <h1 id="hero-title"><span>Strategic cooperation in</span>Pandemic</h1>
+          <p class="hero__question">When a team of computer players saves the world, is it because each player is smart, or because the players work together?</p>
+          <div class="hero__actions">
+            <a class="button button--sea" href="game.html">Start with the game</a>
+            <a class="button button--ghost" href="results.html">Skip to the results</a>
+          </div>
+          <p class="hero__byline">A final project for COM 313, Algorithmic Game Theory. December 2026.</p>
+        </div>
+
+        <aside class="monitor" aria-label="Replay of a recorded game">
+          <div class="monitor__row"><span class="monitor__label">Turn</span><span class="monitor__value" id="m-turn">1</span></div>
+          <div class="monitor__row"><span class="monitor__label">Outbreaks</span><span class="pips" id="m-outbreaks" aria-label="0 of 8 outbreaks"></span></div>
+          <div class="monitor__row"><span class="monitor__label">Cures</span><span class="vials" id="m-cures" aria-label="0 of 4 cures"></span></div>
+          <div class="monitor__row"><span class="monitor__label">Cubes on the board</span><span class="monitor__value" id="m-cubes">0</span></div>
+          <p class="monitor__event" id="m-event" aria-live="off"></p>
+          <div class="monitor__foot">
+            <span>Real game: deal 14, the Centralized team of four</span>
+            <button type="button" id="m-toggle" aria-pressed="false">Pause</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="sheet">
+      <h2>The project in one page</h2>
+      <p class="lede">
+        <em>Pandemic</em> is a board game in which two to four players form one team of disease specialists. They win
+        or lose together, against the game itself. That makes it a clean place to ask a question from algorithmic game
+        theory: when everyone wants the same outcome, how much of a team's success comes from each player's own skill,
+        and how much from coordination?
+      </p>
+      <p>
+        We built computer teams that differ in exactly one of those two things, then had every team play the same 100
+        shuffled deals at each team size. Some teams think one move ahead; others plan several moves ahead and simulate
+        the cards still to come. Some ignore each other, some exchange messages or promises, and one is directed by a single
+        planner for the whole team.
+      </p>
+      <aside class="aside aside--red">
+        <strong>Scope so far</strong>
+        2,400 games at the introductory difficulty (4 epidemic cards), with 2, 3 and 4 players. Every game is checked
+        against the official rules: 0 violations. Harder difficulties and coordinated rule-based teams are still to come.
+      </aside>
+
+      <div class="glance wide">
+        <div>
+          <h3>Skill matters</h3>
+          <p>Teams that plan ahead cure about three times as many diseases as teams that pick the best-looking single move, which almost never win (2%, 1% and 0% of games).</p>
+        </div>
+        <div>
+          <h3>Planning for the team matters more as teams grow</h3>
+          <p>With four players, one shared plan wins 18% of deals against 3% for the same planners acting alone: on the same deals, 17 wins to 2.</p>
+        </div>
+        <div>
+          <h3>Talking was not enough</h3>
+          <p>Teams that announced their next moves, kept promises, or claimed goals did no better than teams that did not talk at all.</p>
+        </div>
+      </div>
+
+      <h2>Read it in order</h2>
+      <p>The chapters build on each other: the game first, then the research about it. Each chapter ends with a link to the next.</p>
+      <ol class="itinerary wide">
+        <!-- chapters -->
+      </ol>
+    </div>
+  </main>
+
+  <!-- footer -->
+</body>
+</html>

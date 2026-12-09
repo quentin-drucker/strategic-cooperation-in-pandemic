@@ -15,10 +15,20 @@ individual skill (rule-based, then Monte Carlo planning).
 | `agents/` | Our agents, one team per coordination condition and skill tier (`agents.TEAMS`). Planning tier: Independent (`IndependentPlanner`), Decentralized (`DecentralizedPlanner`, promises its next turn's moves on a shared board and keeps the promise unless it becomes impossible; `CheapTalkPlanner` announces without committing; `GoalSharingPlanner` instead claims a cure color and a region to cover) and Centralized (`CentralPlanner` + `CentralizedPlayer`); the stock `PlanningPlayer` is the optional Implicit condition. Rule-based tier: `HeuristicPlayer` (Independent) so far. |
 | `experiments/` | `run.py` plays the experiment grid in parallel and writes one CSV row per game to `experiments/results/`. |
 | `verification/` | Our tools: game recorder, HTML replay viewer, independent rules checker, and a minimal agent-communication example. |
+| `site/` | The project website: the game explained, the teams, method, recorded games and results. `site/build_site.py` builds it into `_site/` from the results CSV, the board data and two replays in `site/replays/`; `.github/workflows/pages.yml` publishes it to GitHub Pages. |
 
 ## Setup
 
 Python 3.10+ with numpy (`pip install numpy`). PAIndemic's own batch test script `FinalTests.py` also needs pandas.
+
+## Website
+
+```
+python site/build_site.py                      # standard library only
+python -m http.server --directory _site        # then open http://localhost:8000
+```
+
+Every number and chart on the site is computed from `experiments/results/results.csv` when the site is built.
 
 ## Watch a game
 

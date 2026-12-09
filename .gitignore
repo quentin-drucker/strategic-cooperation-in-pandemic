@@ -9,3 +9,5 @@ paindemic/results/
 .idea/
 # local working notes, not part of the project
 docs/private/
+# built website (python site/build_site.py)
+_site/

@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  results.html: chapter 6, the findings. Charts and every number in the text are drawn from data/results.json
+  (built from experiments/results/results.csv by build_site.py): spans with data-v / data-p are filled by js/results.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results | Strategic Cooperation in Pandemic</title>
+  <meta name="description" content="Results of 2,400 games: win rates, cures and outbreaks for eight teams of computer players at 2, 3 and 4 players.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/common.js"></script>
+  <script type="module" src="js/results.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main id="main">
+    <header class="chapter-band">
+      <div class="chapter-band__inner">
+        <span class="chapter-band__no" aria-hidden="true">6</span>
+        <div>
+          <h1>Results</h1>
+          <p class="chapter-band__lede">2,400 games at the introductory difficulty: eight teams, three team sizes, the same 100 deals each.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <h2>Every team at a glance</h2>
+      <p class="lede">
+        Each dot is one team at one team size, over 100 deals; the line through it is the 95% interval. Switch the measure
+        to see the same teams by cures, outbreaks, efficiency or thinking time.
+      </p>
+
+      <figure class="figure" aria-labelledby="fig-overview">
+        <div class="figure__head">
+          <span class="figure__title" id="overview-title">Win rate</span>
+          <div class="segmented" role="group" aria-label="Measure" id="metric-switch">
+            <button type="button" data-m="win_rate" aria-pressed="true">Win rate</button>
+            <button type="button" data-m="cures" aria-pressed="false">Cures</button>
+            <button type="button" data-m="outbreaks" aria-pressed="false">Outbreaks</button>
+            <button type="button" data-m="action_efficiency" aria-pressed="false">Efficiency</button>
+            <button type="button" data-m="decision_seconds" aria-pressed="false">Thinking time</button>
+          </div>
+        </div>
+        <ul class="chart-legend" id="overview-legend"></ul>
+        <div class="chart" id="overview"></div>
+        <p class="chart-note" id="overview-note"></p>
+        <details class="table-view"><summary>Show the numbers as a table</summary><div class="table-wrap" id="overview-table"></div></details>
+        <figcaption class="figure__caption" id="fig-overview"><b>Figure 8.</b> All teams, 4 Epidemic cards, 100 deals per team and team size. Hollow marker: rule-based player; filled: planning player. Point at a dot for its exact value.</figcaption>
+      </figure>
+
+      <div class="finding" style="--c:var(--t-independent)">
+        <p class="finding__claim">Individual skill matters a great deal.</p>
+        <p>
+          Rule-based players almost never win (<b data-v="win_rate|independent_rule|2|pct"></b>,
+          <b data-v="win_rate|independent_rule|3|pct"></b> and <b data-v="win_rate|independent_rule|4|pct"></b> of games at 2, 3 and 4
+          players). Independent planners cure roughly three times as many diseases: <b data-v="cures|independent|2|n2"></b> per game
+          against <b data-v="cures|independent_rule|2|n2"></b> with two players. On the same deals at two players, the planners won
+          <b data-p="only_team|independent|independent_rule|2|int"></b> games the rule-based team lost, and lost only
+          <b data-p="only_base|independent|independent_rule|2|int"></b> it won.
+        </p>
+      </div>
+
+      <h2>What coordination adds</h2>
+      <p>
+        Every planning team uses the same planner and the same budget per plan, so comparing it with Independent on the same
+        deals isolates coordination. Each bar counts the deals that only one of the two teams won; deals both won or both
+        lost cancel out.
+      </p>
+
+      <figure class="figure" aria-labelledby="fig-h2h">
+        <div class="figure__head">
+          <span class="figure__title">Same deals, head to head with Independent planners</span>
+          <div class="segmented" role="group" aria-label="Team size" id="size-switch">
+            <button type="button" data-n="2" aria-pressed="false">2 players</button>
+            <button type="button" data-n="3" aria-pressed="false">3 players</button>
+            <button type="button" data-n="4" aria-pressed="true">4 players</button>
+          </div>
+        </div>
+        <div class="chart" id="h2h"></div>
+        <figcaption class="figure__caption" id="fig-h2h"><b>Figure 9.</b> For each team: deals won only by Independent planners (left, blue) and deals won only by that team (right). The last columns give the exact McNemar p-value for the wins and the average difference in cures per deal (sign-flip permutation test).</figcaption>
+      </figure>
+
+      <div class="finding" style="--c:var(--t-centralized)">
+        <p class="finding__claim">One plan for the whole team pays off, most of all in the biggest teams.</p>
+        <p>
+          Independent planners fall apart as teams grow, from <b data-v="win_rate|independent|2|pct"></b> to
+          <b data-v="win_rate|independent|3|pct"></b> to <b data-v="win_rate|independent|4|pct"></b> wins: the more teammates there are,
+          the more wrong it is to assume they will stand still. The Centralized team holds up better: <b data-v="win_rate|centralized|2|pct"></b>,
+          <b data-v="win_rate|centralized|3|pct"></b> and <b data-v="win_rate|centralized|4|pct"></b>. With four players it won
+          <b data-p="only_team|centralized|independent|4|int"></b> deals that the Independent planners lost and lost
+          <b data-p="only_base|centralized|independent|4|int"></b> they won (<span data-p="p_wins|centralized|independent|4|p"></span>), and cured
+          <b data-p="cure_diff|centralized|independent|4|diff"></b> more diseases per game. With two or three players the gain is smaller and
+          could be chance (<span data-p="p_wins|centralized|independent|2|p"></span> and <span data-p="p_wins|centralized|independent|3|p"></span>).
+        </p>
+      </div>
+
+      <div class="finding" style="--c:var(--t-decentralized)">
+        <p class="finding__claim">Talking did not help, with or without promises.</p>
+        <p>
+          All three teams that send messages won less often than Independent planners, and with three or four players they
+          cured fewer diseases: <b data-p="cure_diff|decentralized|independent|4|diff"></b> per game for kept promises and
+          <b data-p="cure_diff|cheap_talk|independent|4|diff"></b> for talk without commitment, at four players (both
+          <span data-p="p_cures|decentralized|independent|4|p"></span>). Keeping promises made no difference compared with not keeping
+          them: on the same deals the two teams were indistinguishable (<span data-p="p_wins|decentralized|cheap_talk|2|p"></span> at two
+          players). Sharing goals instead of moves did slightly better than sharing moves, but still no better than not talking.
+          Against Decentralized, the Centralized team won more at every team size
+          (<span data-p="p_wins|centralized|decentralized|3|p"></span> at three players, the closest).
+        </p>
+      </div>
+
+      <div class="finding" style="--c:var(--t-implicit)">
+        <p class="finding__claim">PAIndemic's original planner, which imagines a team plan without sharing it, does as well as the Centralized team.</p>
+        <p>
+          It won <b data-v="win_rate|implicit|2|pct"></b>, <b data-v="win_rate|implicit|3|pct"></b> and <b data-v="win_rate|implicit|4|pct"></b>
+          of games; on the same deals it cannot be told apart from Centralized at any team size
+          (<span data-p="p_wins|centralized|implicit|4|p"></span> at four players). Planning <em>as if</em> for the team, when every
+          player plans the same way from the same position, seems to work almost as well as having one planner.
+        </p>
+      </div>
+
+      <h2>Is it the coordination, or something else?</h2>
+      <p>
+        Centralized differs from Independent in two more ways than coordination. It uses a more optimistic rule for when to
+        go for a cure, counting on a teammate bringing the last card, and its search, which covers every player, takes more
+        time. The own-hand version of Centralized removes the first difference and, as it turns out, most of the second.
+      </p>
+
+      <figure class="figure" aria-labelledby="fig-cost">
+        <div class="figure__head"><span class="figure__title">Cures against thinking time, 4 players</span></div>
+        <div class="chart" id="cost"></div>
+        <figcaption class="figure__caption" id="fig-cost"><b>Figure 10.</b> Average cures per game (with 95% interval) against average seconds per decision, at four players. Thinking time was measured on one machine while games ran in parallel, so treat it as a rough guide.</figcaption>
+      </figure>
+
+      <div class="finding" style="--c:var(--t-own-hand)">
+        <p class="finding__claim">Planning for the team is the main driver; the cure rule and the extra time explain only part of the gain.</p>
+        <p>
+          With four players the own-hand version still cured <b data-p="cure_diff|centralized_own_hand|independent|4|diff"></b> more diseases
+          per game than Independent (<span data-p="p_cures|centralized_own_hand|independent|4|p"></span>) and won
+          <b data-v="win_rate|centralized_own_hand|4|pct"></b> of games against <b data-v="win_rate|independent|4|pct"></b>, while thinking about as
+          long per decision (<b data-v="decision_seconds|centralized_own_hand|4|s"></b> against <b data-v="decision_seconds|independent|4|s"></b>).
+          The optimistic cure rule adds a smaller amount on top, which our 100 deals cannot pin down
+          (<b data-p="cure_diff|centralized|centralized_own_hand|4|diff"></b> cures per game, <span data-p="p_cures|centralized|centralized_own_hand|4|p"></span>).
+        </p>
+      </div>
+
+      <h2>What these results do not show yet</h2>
+      <ul>
+        <li>Whether simple players who coordinate can beat skilled players who don't: the coordinated rule-based teams are still being built.</li>
+        <li>Whether any of this holds in harder games: every result here uses 4 Epidemic cards.</li>
+        <li>Fine differences: with 100 deals per cell, a win rate is only known to within about 5 to 10 percentage points either way, as the intervals in Figure 8 show.</li>
+      </ul>
+    </div>
+    <!-- next -->
+  </main>
+  <!-- footer -->
+</body>
+</html>

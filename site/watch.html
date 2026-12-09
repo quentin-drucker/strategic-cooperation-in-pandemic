@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  watch.html: chapter 5, two recorded games on the same deal (4 players, deal 14): Independent planners vs the
+  Centralized team. A chart compares their outbreaks over time (js/watch.js), then the full replay viewer
+  (verification/viewer.html, copied with its game into site/replays/) plays either game.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch | Strategic Cooperation in Pandemic</title>
+  <meta name="description" content="Two recorded games of Pandemic on the same deal: four independent planners lose on turn 7, one team plan wins on turn 23.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/common.js"></script>
+  <script type="module" src="js/watch.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main id="main">
+    <header class="chapter-band">
+      <div class="chapter-band__inner">
+        <span class="chapter-band__no" aria-hidden="true">5</span>
+        <div>
+          <h1>Watch</h1>
+          <p class="chapter-band__lede">The same deal, the same four roles, the same cards in the same order. Two teams, two very different games.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <h2>Deal 14, played twice</h2>
+      <p class="lede">
+        These are real games from our experiments, recorded move by move: deal 14 with four players, once by four
+        Independent planners and once by the Centralized team. Every player in both games uses the same planner with the
+        same budget; only the coordination differs.
+      </p>
+      <aside class="aside aside--red">
+        <strong>One deal, not the average</strong>
+        We chose this deal because it shows the difference clearly. Across all 100 deals at four players, Centralized
+        won 18 and Independent won 3; chapter 6 has the full picture.
+      </aside>
+
+      <figure class="figure" aria-labelledby="fig-race">
+        <div class="figure__head"><span class="figure__title">Outbreaks over the game</span></div>
+        <ul class="chart-legend" id="race-legend"></ul>
+        <div class="chart" id="race"></div>
+        <figcaption class="figure__caption" id="fig-race"><b>Figure 7.</b> Outbreaks after each turn of the two recorded games. The game is lost at 8 outbreaks. Vials mark the turns on which a cure was discovered.</figcaption>
+      </figure>
+
+      <h2>Step through either game</h2>
+      <p>
+        The replay shows the whole board at every step, with each player's hand, what just happened in plain English, and
+        the team's messages where there are any. In the Independent game, watch the players scatter to treat the nearest
+        cubes while cards pile up unused; in the Centralized game, watch cards change hands so that one player can cure.
+      </p>
+      <div class="full replay-block">
+        <div class="player-tabs" role="tablist" aria-label="Choose a game">
+          <button class="player-tab" role="tab" type="button" id="tab-ind" aria-selected="false" aria-controls="replay" data-src="replays/independent_4p_seed14.html" style="--c:var(--t-independent)"></button>
+          <button class="player-tab" role="tab" type="button" id="tab-cen" aria-selected="true" aria-controls="replay" data-src="replays/centralized_4p_seed14.html" style="--c:var(--t-centralized)"></button>
+        </div>
+        <iframe class="replay-frame" id="replay" role="tabpanel" title="Replay of deal 14 by the Centralized team" src="replays/centralized_4p_seed14.html" loading="lazy"></iframe>
+        <div class="keys">
+          <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> step</span>
+          <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> jump a turn</span>
+          <span><kbd>Space</kbd> play or pause</span>
+          <span>Click the replay first so it receives the keys. The timeline under the map can be clicked too.</span>
+          <a id="replay-open" href="replays/centralized_4p_seed14.html" target="_blank" rel="noopener">Open full screen</a>
+        </div>
+      </div>
+    </div>
+    <!-- next -->
+  </main>
+  <!-- footer -->
+</body>
+</html>

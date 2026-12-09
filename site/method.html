@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+  method.html: chapter 4, how the experiments were run and made comparable: the pipeline, the controls
+  (which hold and which do not), the metrics, and the size of the run. Numbers come from data/results.json.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method | Strategic Cooperation in Pandemic</title>
+  <meta name="description" content="How the experiments were run: identical deals for every team, a fixed search budget, an independent rules check, and the metrics recorded for each game.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/common.js"></script>
+  <script type="module" src="js/method.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main id="main">
+    <header class="chapter-band">
+      <div class="chapter-band__inner">
+        <span class="chapter-band__no" aria-hidden="true">4</span>
+        <div>
+          <h1>Method</h1>
+          <p class="chapter-band__lede">To compare teams fairly, every team plays the same deals, with the same roles and the same thinking budget, under a rules check it cannot argue with.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <h2>From a deal to a data point</h2>
+      <p class="lede">Every game in the study goes through the same five stages.</p>
+      <ol class="pipeline wide">
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="4" width="18" height="24" rx="3" fill="#fff" stroke="#14202A" stroke-width="2"/><rect x="10" y="8" width="18" height="24" rx="3" fill="#2F6FDB"/></svg><b>Deal</b>A seed number (1 to 100) fixes the shuffled decks and the roles. Deal 14 is the same game for every team.</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#A21470"/><circle cx="23" cy="9" r="4" fill="#A21470"/><circle cx="9" cy="23" r="4" fill="#A21470"/><circle cx="23" cy="23" r="4" fill="#A21470"/><circle cx="16" cy="16" r="4" fill="#A21470"/></svg><b>Team</b>One of the eight teams from chapter 3 takes the seats, with 2, 3 or 4 players.</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22h24M8 22V12l8-6 8 6v10" fill="none" stroke="#14202A" stroke-width="2.2"/><rect x="13" y="15" width="6" height="7" fill="#D2392E"/></svg><b>Play</b>The PAIndemic engine runs the game. The team chooses every action; the engine applies the rules and the draws.</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#1F7A4D" stroke-width="2.4"/><path d="M10 16l4 4 8-8" fill="none" stroke="#1F7A4D" stroke-width="2.6"/></svg><b>Check</b>Our rules checker replays the game step by step against the official rules. Any violation is recorded.</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V5M5 27h22" stroke="#14202A" stroke-width="2.2" fill="none"/><rect x="9" y="16" width="4" height="10" fill="#3057B1"/><rect x="16" y="10" width="4" height="16" fill="#A21470"/><rect x="23" y="19" width="4" height="7" fill="#566609"/></svg><b>Record</b>One row per game: result, cures, outbreaks, turns, actions, thinking time and messages. The charts are built from these rows.</li>
+      </ol>
+
+      <div class="stat-row wide" id="method-stats" aria-label="Size of the experiment"></div>
+
+      <h2>What keeps the comparison fair</h2>
+      <p>
+        A difference between two teams should come from the one thing that differs between them. These are the controls,
+        with an honest status for each.
+      </p>
+      <div class="table-wrap wide">
+        <table class="data-table">
+          <thead><tr><th scope="col">Control</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Same deals</th><td>Every team plays seeds 1 to 100 at every team size, so the decks and the starting board are identical. Comparisons can be made deal by deal.</td><td><span class="status-tag status-tag--done">Holds</span></td></tr>
+            <tr><th scope="row">Same roles</th><td>Roles are dealt by the seed, so the same deal gives every team the same roles.</td><td><span class="status-tag status-tag--done">Holds</span></td></tr>
+            <tr><th scope="row">Same search budget</th><td>Every planning call gets PAIndemic's budget: 3,500 searched positions and 100 simulated draws.</td><td><span class="status-tag status-tag--done">Holds</span></td></tr>
+            <tr><th scope="row">Same thinking time</th><td>Not equalized. Centralized's search covers every player's moves, so at 4 players it spends about four times as long per decision as Independent. The own-hand version of Centralized spends about the same as Independent (chapter 6).</td><td><span class="status-tag status-tag--part">Differs</span></td></tr>
+            <tr><th scope="row">Only legal information</th><td>Players see the board, every hand and the discard piles, but not the deck order. Planners replace the unknown order with a random possible one before each search.</td><td><span class="status-tag status-tag--done">Holds</span></td></tr>
+            <tr><th scope="row">Rules followed</th><td>Our own checker, written separately from the engine, checks every step of every game.</td><td><span class="status-tag status-tag--done">0 violations</span></td></tr>
+            <tr><th scope="row">Team sizes 2, 3 and 4</th><td>All teams, 100 deals each.</td><td><span class="status-tag status-tag--done">Run</span></td></tr>
+            <tr><th scope="row">Difficulty 4, 5 and 6 Epidemics</th><td>4 Epidemics run for all teams; 5 and 6 are planned.</td><td><span class="status-tag status-tag--part">4 only</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>What we measure</h2>
+      <div class="table-wrap wide">
+        <table class="data-table">
+          <thead><tr><th scope="col">Measure</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Win rate</th><td>Share of the 100 deals won. Shown with a 95% Wilson interval, the range the true rate plausibly lies in.</td></tr>
+            <tr><th scope="row">Cures per game</th><td>Diseases cured before the game ended (0 to 4). More sensitive than wins, which are rare for weaker teams.</td></tr>
+            <tr><th scope="row">Outbreaks per game</th><td>Outbreaks before the game ended, counted up to the losing 8th.</td></tr>
+            <tr><th scope="row">Action efficiency</th><td>Cures per 100 actions taken: how much progress each action bought.</td></tr>
+            <tr><th scope="row">Seconds per decision</th><td>Average thinking time per decision on our machine: a rough measure of computing cost.</td></tr>
+            <tr><th scope="row">Messages</th><td>Posts on the shared message board per game (communicating teams only).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Comparing two teams</h3>
+      <p>
+        Because two teams play the same 100 deals, we can compare them deal by deal instead of only comparing totals. For
+        wins we count the deals that only one of the two teams won and test whether that split could be luck (an exact
+        McNemar test). For cures we test the average deal-by-deal difference with a sign-flip permutation test. Both are
+        computed by the build script of this website from the raw results.
+      </p>
+      <aside class="aside">
+        <strong>Reading p-values</strong>
+        A p-value below 0.05 means a difference this large would rarely appear by chance alone. We run many comparisons,
+        so a single p near 0.05 is weak evidence; we lean on large, consistent differences.
+      </aside>
+    </div>
+    <!-- next -->
+  </main>
+  <!-- footer -->
+</body>
+</html>

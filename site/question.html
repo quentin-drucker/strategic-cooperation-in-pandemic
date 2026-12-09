@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+  question.html: chapter 2, the research question, why Pandemic suits it, which parts we could test so far,
+  and the earlier work (PAIndemic) we build on: what we inherited and what we built ourselves.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The question | Strategic Cooperation in Pandemic</title>
+  <meta name="description" content="The research question: how much of a Pandemic team's success comes from individual skill and how much from coordination, and the PAIndemic work it builds on.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/common.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main id="main">
+    <header class="chapter-band">
+      <div class="chapter-band__inner">
+        <span class="chapter-band__no" aria-hidden="true">2</span>
+        <div>
+          <h1>The question</h1>
+          <p class="chapter-band__lede">Take away competition and what is left is coordination. Pandemic lets us measure how much it is worth.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <h2>Why a cooperative game</h2>
+      <p class="lede">
+        Most of algorithmic game theory studies players with competing interests. In <em>Pandemic</em> every player gets
+        the same payoff: the team wins or loses together. Game theorists call this a common-payoff, or team, game.
+      </p>
+      <p>
+        One might expect such a game to be easy: if nobody has a reason to work against the team, why not just play the
+        best moves? But each player still has to guess what the others will do. A player who heads off to collect cards
+        is only useful if someone else holds back the disease meanwhile; a card hand-off only works if both players reach
+        the same city. When the players do not choose together, even good choices can add up to a poor team result. The
+        game also adds the usual pressures of a real crisis: few actions per turn, resources spread across people, and an
+        uncertain future (the shuffled decks).
+      </p>
+      <aside class="aside aside--yellow">
+        <strong>The same idea, in competitive games</strong>
+        In competitive games, the "price of anarchy" measures how much is lost when selfish players act alone instead of
+        being coordinated. Here nobody is selfish, so any gap between a coordinated team and a team of individuals comes
+        from coordination alone.
+      </aside>
+
+      <div class="callout wide">
+        <p>To what extent does collective success in Pandemic depend on the strategic intelligence of individual players, as opposed to their ability to coordinate with one another?</p>
+        <p>The research question. In particular: can a team of simple players who coordinate beat a team of sophisticated players who decide on their own?</p>
+      </div>
+
+      <h2>Two things we can vary</h2>
+      <p>
+        We pull the question apart into two separate dials, and build computer teams that turn one dial at a time.
+      </p>
+      <figure class="figure" aria-labelledby="fig-dials">
+        <svg viewBox="0 0 760 330" role="img" aria-label="Two axes. Up: individual skill, from rule-based players that look one move ahead to planning players that search several moves ahead. Right: coordination, from none, to exchanging messages, to one planner for the whole team.">
+          <defs><marker id="ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14202A"/></marker></defs>
+          <line x1="120" y1="250" x2="730" y2="250" stroke="#14202A" stroke-width="2.5" marker-end="url(#ax)"/>
+          <line x1="120" y1="250" x2="120" y2="30" stroke="#14202A" stroke-width="2.5" marker-end="url(#ax)"/>
+          <g font-family="Big Shoulders, sans-serif" fill="#14202A">
+            <text x="730" y="318" text-anchor="end" font-size="22" font-weight="750">Coordination</text>
+            <text x="20" y="40" font-size="22" font-weight="750">Individual</text><text x="20" y="64" font-size="22" font-weight="750">skill</text>
+            <g font-size="17" font-weight="600" fill="#3F4C57">
+              <text x="210" y="275" text-anchor="middle">none</text>
+              <text x="420" y="275" text-anchor="middle">messages</text>
+              <text x="630" y="275" text-anchor="middle">one team plan</text>
+              <text x="110" y="205" text-anchor="end">rule-based</text>
+              <text x="110" y="95" text-anchor="end">planning</text>
+            </g>
+          </g>
+          <g stroke="#C3CBC1" stroke-dasharray="4 5"><line x1="210" y1="250" x2="210" y2="40"/><line x1="420" y1="250" x2="420" y2="40"/><line x1="630" y1="250" x2="630" y2="40"/><line x1="120" y1="200" x2="720" y2="200"/><line x1="120" y1="90" x2="720" y2="90"/></g>
+          <g font-family="Big Shoulders, sans-serif" font-size="15" font-weight="700">
+            <circle cx="210" cy="200" r="9" fill="none" stroke="#3057B1" stroke-width="3"/>
+            <circle cx="210" cy="90" r="9" fill="#3057B1"/>
+            <circle cx="420" cy="90" r="9" fill="#566609"/>
+            <circle cx="630" cy="90" r="9" fill="#A21470"/>
+            <rect x="399" y="179" width="42" height="42" rx="21" fill="none" stroke="#8F9B93" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="609" y="179" width="42" height="42" rx="21" fill="none" stroke="#8F9B93" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="452" y="205" fill="#3F4C57">in progress</text>
+            <text x="662" y="205" fill="#3F4C57">in progress</text>
+          </g>
+        </svg>
+        <figcaption class="figure__caption" id="fig-dials"><b>Figure 5.</b> The design. Filled circles are planning teams we have run, the hollow circle is the rule-based team we have run, and dashed circles are rule-based teams that coordinate, which we are still building. Chapter 3 places all eight teams on this map.</figcaption>
+      </figure>
+
+      <h3>What we can answer so far</h3>
+      <div class="table-wrap wide">
+        <table class="data-table">
+          <thead><tr><th scope="col">Sub-question</th><th scope="col">Teams compared</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Does more individual skill make a team win more?</th><td>Rule-based vs planning, both independent</td><td><span class="status-tag status-tag--done">Tested</span></td></tr>
+            <tr><th scope="row">Does coordination add anything on top of skill, and does that depend on team size?</th><td>Independent vs coordinated planners, 2 to 4 players</td><td><span class="status-tag status-tag--done">Tested</span></td></tr>
+            <tr><th scope="row">Is talking enough, or does it take a commitment?</th><td>Talk without commitment vs kept promises vs shared goals</td><td><span class="status-tag status-tag--done">Tested</span></td></tr>
+            <tr><th scope="row">Is one central planner better than players planning for themselves?</th><td>Centralized vs decentralized planners</td><td><span class="status-tag status-tag--done">Tested</span></td></tr>
+            <tr><th scope="row">Can simple players who coordinate beat skilled players who don't?</th><td>Coordinated rule-based vs independent planners</td><td><span class="status-tag status-tag--part">In progress</span></td></tr>
+            <tr><th scope="row">Do the answers change in harder games?</th><td>All teams at 5 and 6 Epidemic cards</td><td><span class="status-tag status-tag--no">Planned</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The work we build on</h2>
+      <p>
+        <strong>PAIndemic</strong> (Sauma-Chacón and Eger, 2020) is a computer player for <em>Pandemic</em> and an
+        open-source implementation of the game's rules in Python. Its planning agent searches ahead with A*, a classic
+        search method, over sequences of actions toward a goal: survive the next two turns, or discover a cure. Because
+        the future card draws are unknown, it scores candidate plans with Monte Carlo rollouts, simulating many possible
+        draws and averaging how they turn out. The project also includes a simpler rule-based player that greedily takes the
+        best-looking single action.
+      </p>
+      <p>
+        One detail matters for us. When the PAIndemic planner searches, it chooses moves for the whole team, as if every
+        player were part of its plan, but each player only carries out its own moves and plans again on its next turn. No
+        messages are exchanged. Each player <em>imagines</em> a team plan; whether teammates follow the same plan is left to
+        chance. We include this original agent as a reference point and call it implicit coordination.
+      </p>
+
+      <div class="ledger wide">
+        <div>
+          <h3>Inherited from PAIndemic</h3>
+          <ul>
+            <li>The game engine and its rules, used unmodified.</li>
+            <li>The rule-based player and the hand-tuned position score it uses.</li>
+            <li>The original planning player: A* search plus Monte Carlo rollouts, and its search budget.</li>
+            <li>The A* search code, which we copied and changed in one line so it could return a whole team's plan.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Built by us</h3>
+          <ul>
+            <li>Six new planning teams: independent, talk without commitment, decentralized with promises, goal sharing, centralized, and centralized with the own-hand cure rule.</li>
+            <li>The shared message board the communicating teams use.</li>
+            <li>An independent rules checker that replays every step against the official rules.</li>
+            <li>The experiment runner (2,400 games, run in parallel, resumable), the statistics, the replay recorder and viewer, and this website.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- next -->
+  </main>
+  <!-- footer -->
+</body>
+</html>

@@ -20,8 +20,9 @@ class Blackboard:
         self.posts = []
         self._shown = 0  # how many posts the replay recorder has already collected
 
-    def post(self, turn, role, text):
-        self.posts.append({'turn': turn, 'role': role, 'text': text})
+    def post(self, turn, role, text, **data):
+        """Add a message; `data` holds machine-readable extras (e.g. planned moves) next to the text."""
+        self.posts.append({'turn': turn, 'role': role, 'text': text, **data})
 
     def take_new(self):
         """Posts made since the last call; used by the replay recorder, not by agents."""

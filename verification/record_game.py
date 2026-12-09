@@ -4,6 +4,7 @@ Usage (from this folder):
     python record_game.py                       # 4 planning agents, seed 1
     python record_game.py --agent talking       # 4 planning agents that post their plans to a shared board
     python record_game.py --agent independent   # planners that ignore teammates (Independent condition)
+    python record_game.py --agent decentralized # planners that post their next moves (Decentralized condition)
     python record_game.py --agent centralized   # one planner moving the whole team (Centralized condition)
     python record_game.py --agent heuristic --players 2 --epidemics 5 --seed 7
 Then open the printed replays/*.html file in a browser (arrow keys step, space plays).
@@ -16,7 +17,7 @@ import time
 import repo_path  # noqa: F401  (must come before the PAIndemic imports)
 from Game import Game, GameState, TurnPhase  # noqa: E402
 from Players import RandomPlayer, HeuristicPlayer, PlanningPlayer  # noqa: E402
-from agents.planners import IndependentPlanner, centralized_team  # noqa: E402
+from agents.planners import IndependentPlanner, centralized_team, decentralized_team  # noqa: E402
 from city_cards import city_cards  # noqa: E402
 from rules_check import check_game  # noqa: E402
 from talking_agents import Blackboard, TalkingPlanner  # noqa: E402
@@ -36,9 +37,11 @@ def snapshot(game, kind, event, last_action=None, board=None):
 def play(players, n_epidemics=4, seed=1, roles=None, board=None, max_steps=5000):
     """Run one game one phase at a time (same order as Game.game_turn) and return (snapshots, game).
     Each action/discard snapshot's last_action also records the seconds the agent took to decide."""
+    board = board or getattr(players[0], 'board', None)  # agents that message each other carry their board
     game = Game(players, epidemic_cards=n_epidemics, log_game=True)
     game.setup(players_roles=roles, seed=seed)
     snaps = [snapshot(game, 'setup', 'Setup: hands dealt, 9 cities infected, everyone in Atlanta', board=board)]
+    rejected = 0  # discards in a row of a card the player does not hold
     while game.game_state == GameState.PLAYING and len(snaps) < max_steps:
         phase, pid = game.turn_phase, game.current_player
         player = game.players[pid]  # fetch fresh every step: the engine replaces Player objects with copies
@@ -57,6 +60,12 @@ def play(players, n_epidemics=4, seed=1, roles=None, board=None, max_steps=5000)
             t = time.perf_counter()
             card = player.request_discard(game)
             t = time.perf_counter() - t
+            if card not in [c.name for c in player.cards]:  # the engine would refuse it; like Game.game_turn, ask again
+                rejected += 1
+                if rejected > 3:
+                    raise RuntimeError(f'{role} keeps discarding cards it does not hold: {card}')
+                continue
+            rejected = 0
             game.do_discard(card)
             kind, event, act = 'discard', f'{role} discards {card} (over the 7-card hand limit)', {'player': pid, 'action': 'discard', 'kwargs': {'card': card}, 'seconds': t}
         elif phase == TurnPhase.DRAW:
@@ -89,7 +98,8 @@ def main():
     def team(cls):
         return lambda n: [cls() for _ in range(n)]
     agents = {'random': team(RandomPlayer), 'heuristic': team(HeuristicPlayer), 'planning': team(PlanningPlayer),
-              'independent': team(IndependentPlanner), 'centralized': centralized_team, 'talking': None}
+              'independent': team(IndependentPlanner), 'decentralized': decentralized_team,
+              'centralized': centralized_team, 'talking': None}
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--agent', choices=agents, default='planning')
     ap.add_argument('--players', type=int, choices=[2, 3, 4], default=4)

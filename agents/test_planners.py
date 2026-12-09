@@ -26,6 +26,20 @@ def test_solo_view_skips_teammates():
     assert state.turn_phase == TurnPhase.ACTIONS and state.current_player == me and state.current_turn == turn + 3
 
 
+def test_solo_view_plays_announced_moves():
+    """A teammate's announced move is played on its turn; an illegal announced move is skipped."""
+    game = new_game(2)
+    me, turn = game.current_player, game.current_turn
+    mate = 1 - me
+    target = game.cities['atlanta'].neighbors[0]
+    announced = {(mate, turn + 1): [('drive_ferry', {'target': 'tokyo'}), ('drive_ferry', {'target': target})]}
+    state = solo_view(game, me, announced)
+    for _ in range(4):
+        state = state.get_neighbors(skipDraws=True)[0][1]
+    assert state.current_player == me and state.current_turn == turn + 2
+    assert state.players[mate].position == target, state.players[mate].position
+
+
 def test_team_astar_keeps_every_players_steps():
     """The survive goal spans two turns, so a centralized plan holds steps for two different players."""
     game = new_game(2)
@@ -36,5 +50,6 @@ def test_team_astar_keeps_every_players_steps():
 
 if __name__ == '__main__':
     test_solo_view_skips_teammates()
+    test_solo_view_plays_announced_moves()
     test_team_astar_keeps_every_players_steps()
     print('agents self-checks passed')

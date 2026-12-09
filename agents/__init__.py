@@ -1,21 +1,24 @@
 """Our Pandemic agents, one team per (coordination condition, skill tier).
 
 paindemic/ stays unmodified: these agents subclass or wrap its classes, and any engine function we had to change is
-copied into this package and changed here. Importing this package puts paindemic/ on sys.path.
+copied into this package and changed here. Importing this package puts paindemic/ and verification/ (for the
+Blackboard) on sys.path.
 """
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'paindemic'))
+for folder in ('paindemic', 'verification'):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', folder))
 
 from Players import HeuristicPlayer, PlanningPlayer  # noqa: E402
-from agents.planners import IndependentPlanner, centralized_team  # noqa: E402
+from agents.planners import IndependentPlanner, centralized_team, decentralized_team  # noqa: E402
 
 # (condition, skill tier) -> function that builds a team of n players. Only the coordination differs between the
 # conditions of one tier: same engine, same search budget, same seeds.
 TEAMS = {
     ('independent', 'rule'): lambda n: [HeuristicPlayer() for _ in range(n)],
     ('independent', 'planning'): lambda n: [IndependentPlanner() for _ in range(n)],
+    ('decentralized', 'planning'): decentralized_team,
     ('centralized', 'planning'): centralized_team,
     ('implicit', 'planning'): lambda n: [PlanningPlayer() for _ in range(n)],  # stock PAIndemic planner
 }

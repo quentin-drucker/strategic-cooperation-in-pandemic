@@ -7,3 +7,5 @@ paindemic/logs/
 paindemic/results/
 .vscode/
 .idea/
+# local working notes, not part of the project
+docs/private/

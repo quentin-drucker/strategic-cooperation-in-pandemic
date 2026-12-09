@@ -1,7 +1,8 @@
 """Search pieces shared by our planning agents.
 
 - plan(): one planning call with the stock PlanningPlayer budget, so every condition searches equally hard.
-- SoloView: a planning copy of the game in which teammates do nothing (Independent condition).
+- SoloView: a planning copy of the game in which teammates play only the moves they announced: none at all in the
+  Independent condition, their posted plans in the Decentralized condition.
 - team_astar(): PAIndemic's A* (paindemic/Pathfinding.py) copied, changed to keep every player's steps (Centralized).
 """
 import time
@@ -29,28 +30,40 @@ def plan(state, chooser, astar=Astar):
 
 
 class SoloView(Game):
-    """A game copy in which only player `self.me` acts: whenever a teammate's turn comes up, it passes with no
-    actions (draws and infections are skipped anyway while planning). Copies made by the search keep this class."""
+    """A game copy in which only player `self.me` searches over moves. On a teammate's turn, that teammate plays the
+    moves announced for it, `self.announced[(pid, turn)]`, skipping any that are no longer legal, and the rest of the
+    turn passes (draws and infections are skipped anyway while planning). Copies made by the search keep this class."""
 
     def get_neighbors(self, skipDraws=False):
-        """Like Game.get_neighbors, but a state that lands on a teammate's turn jumps to `me`'s next turn."""
+        """Like Game.get_neighbors, but a state that lands on a teammate's turn plays it out and moves on, so the
+        search only ever branches on `me`'s moves."""
         assert skipDraws, 'teammates are skipped without their draws and infections, so ours must be skipped too'
         result = super().get_neighbors(skipDraws)
         for _, g, _ in result:
-            if g.turn_phase == TurnPhase.ACTIONS and g.current_player != self.me:
-                while g.current_player != self.me:
-                    g.current_player = (g.current_player + 1) % len(g.players)
-                    g.current_turn += 1
-                    g.turn_phase = TurnPhase.NEW
-                    g.start_turn()
+            changed = False
+            while g.current_player != self.me and g.turn_phase in (TurnPhase.ACTIONS, TurnPhase.DRAW):
+                changed = True
+                for action, kwargs in self.announced.get((g.current_player, g.current_turn), ()):
+                    if g.turn_phase != TurnPhase.ACTIONS:
+                        break
+                    if kwargs in g.players[g.current_player].available_actions(g).get(action, []):
+                        g.do_action(action, kwargs)
+                if g.turn_phase not in (TurnPhase.ACTIONS, TurnPhase.DRAW):
+                    break  # the game was won, or someone must discard: a decision the search makes
+                g.current_player = (g.current_player + 1) % len(g.players)
+                g.current_turn += 1
+                g.turn_phase = TurnPhase.NEW
+                g.start_turn()
+            if changed:
                 g.id = hash(g.get_id())
         return result
 
 
-def solo_view(game, me):
-    """Planning copy of `game` (unknown decks reshuffled, as the stock planner does) where only player `me` acts."""
+def solo_view(game, me, announced=None):
+    """Planning copy of `game` (unknown decks reshuffled, as the stock planner does) where only player `me` chooses
+    moves and teammates play `announced` = {(pid, turn): [(action, kwargs), ...]} (nothing if None)."""
     state = game.copy(randomize=True)
-    state.__class__, state.me = SoloView, me
+    state.__class__, state.me, state.announced = SoloView, me, announced or {}
     return state
 
 

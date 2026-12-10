@@ -8,7 +8,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Discussion | Strategic Cooperation in Pandemic</title>
-  <meta name="description" content="What the experiments say about skill and coordination in Pandemic, how they connect to algorithmic game theory, their limits, and what comes next.">
+  <meta name="description" content="What the experiments say about coordination in Pandemic, how they connect to algorithmic game theory, their limits, and what comes next.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/site.css">
@@ -23,7 +23,7 @@
         <span class="chapter-band__no" aria-hidden="true">7</span>
         <div>
           <h1>Discussion</h1>
-          <p class="chapter-band__lede">Skill sets the floor. A shared plan raises the ceiling. Messages on their own did not.</p>
+          <p class="chapter-band__lede">Equally skilled players, very different teams. What mattered was whether they worked from one plan.</p>
         </div>
       </div>
     </header>
@@ -31,38 +31,22 @@
     <div class="sheet">
       <h2>Back to the question</h2>
       <p class="lede">
-        How much of a team's success comes from individual skill, and how much from coordination? In our experiments the
-        answer has three parts.
-      </p>
-      <p>
-        <strong>Skill is the precondition.</strong> Without planning, a team barely cures one disease per game, however the
-        players behave. No amount of coordination can be expected to rescue players who cannot plan a cure.
+        How much of a team's success comes from individual skill, and how much from coordination? Every player in our
+        teams has the same skill, so every difference between the teams comes from coordination. The answer has two parts.
       </p>
       <p>
         <strong>Coordination matters more as the team grows.</strong> An independent planner assumes its teammates will do
-        nothing. With one teammate that assumption is wrong about one player; with three, it is wrong about three. At four
-        players, independent planners reached only <b data-r="cures|independent|centralized|4"></b> of the Centralized team's
-        cures per game, and won <b data-v="win_rate|independent|4|pct"></b> of deals against <b data-v="win_rate|centralized|4|pct"></b>.
+        nothing. With one teammate that assumption is wrong about one player; with three, it is wrong about three. With two
+        players, Independent won <b data-v="win_rate|independent|2|pct"></b> of deals against <b data-v="win_rate|centralized|2|pct"></b>
+        for Centralized. With four, it won <b data-v="win_rate|independent|4|pct"></b> against <b data-v="win_rate|centralized|4|pct"></b>,
+        and cured only <b data-r="cures|independent|centralized|4"></b> as many diseases per game.
       </p>
       <p>
-        <strong>The kind of coordination matters more than the amount of talk.</strong> What helped was a single, consistent
-        plan for the team: made by one planner (Centralized) or imagined the same way by every player (PAIndemic's original).
-        Sharing moves, promises or goals did not help these planners at all.
+        <strong>A plan that every player only imagines worked about as well as one that everyone follows.</strong>
+        PAIndemic's original players never share their plans. Each one plans for the whole team from the same position,
+        with the same method, and plays only its own part. On the same deals it could not be told apart from the
+        Centralized team (<span data-p="p_wins|paindemic|centralized|4|p"></span> for wins at four players).
       </p>
-      <aside class="aside aside--red">
-        <strong>Not yet answered</strong>
-        Whether simple players who coordinate can beat skilled players who don't. That needs the coordinated rule-based
-        teams, which we are building now.
-      </aside>
-
-      <h3>Why might talking have failed?</h3>
-      <p>These are our explanations, consistent with the data but not separately tested.</p>
-      <ul>
-        <li><strong>Announcements without commitment are unreliable.</strong> Only 58% of announced moves were played. A teammate who plans around a move that never happens can do worse than one who expects nothing.</li>
-        <li><strong>Promises go stale.</strong> A promise covers a turn a whole round away. By then three teammates have moved and new cities have been infected, yet the promise is still played. The Centralized planner instead replans as soon as an epidemic or outbreak changes the picture.</li>
-        <li><strong>One turn is too short a view.</strong> A posted move list tells teammates what happens next turn, not where a plan is heading, such as a card hand-off two turns later.</li>
-        <li><strong>Claims are too coarse.</strong> Goal sharing says who collects which cure, but not when or where to meet to hand over cards; we did not build those meetings.</li>
-      </ul>
 
       <h2>What it says about algorithmic game theory</h2>
       <div class="ledger wide">
@@ -72,31 +56,15 @@
             In a common-payoff game a best joint plan always exists, and no player has a reason to deviate from it. The
             difficulty is finding and agreeing on it. Work on decentralized decision-making has shown that planning separately for a
             shared goal is far harder than planning centrally (Bernstein et al., 2002). Our players even shared all
-            the same information, and planning separately still cost them.
-          </p>
-        </div>
-        <div>
-          <h3>Cheap talk, with nothing to hide</h3>
-          <p>
-            Game theory asks when costless messages can be believed (Crawford and Sobel, 1982): the more aligned the
-            interests, the more information talk can carry. Interests here are perfectly aligned, yet talk still did not
-            help. The obstacle was not trust but timing and reliability.
-          </p>
-        </div>
-        <div>
-          <h3>Commitment has a price</h3>
-          <p>
-            Commitment usually adds value by making a player's future actions credible (Schelling, 1960). Here
-            credibility was never the issue, and committing to old plans in a changing game cost about as much as it gained:
-            promises that were kept did no better than announcements that were dropped.
+            the same information, and planning only for themselves still cost them.
           </p>
         </div>
         <div>
           <h3>Coordination without words</h3>
           <p>
-            PAIndemic's original planner coordinates the way Schelling's focal points do: identical players reasoning
-            from the same public position tend to reach the same plan without saying a word. It did as well as an explicit
-            central planner.
+            PAIndemic's original planner coordinates the way Schelling's focal points do (Schelling, 1960): identical
+            players reasoning from the same public position tend to reach the same plan without saying a word. That was
+            enough to match an explicit central planner.
           </p>
         </div>
       </div>
@@ -104,27 +72,25 @@
       <h2>Limitations</h2>
       <ul>
         <li><strong>One difficulty level.</strong> All results use 4 Epidemic cards, the introductory setting. Harder games could change the picture.</li>
-        <li><strong>100 deals per cell.</strong> Same-deal comparisons help, but small differences between teams are not resolved, and we ran many comparisons.</li>
-        <li><strong>Thinking time is not equal.</strong> The Centralized planner thinks longer per decision at four players. The own-hand control suggests this is not the main reason it wins, but does not fully rule it out.</li>
+        <li><strong>100 deals per cell.</strong> Same-deal comparisons help, but small differences between teams are not resolved.</li>
+        <li><strong>One level of skill.</strong> Every player uses the same planner. Weaker or stronger players might gain more or less from coordinating.</li>
+        <li><strong>Thinking time is not equal.</strong> Searching over the whole team's moves takes longer than searching over one player's (chapter 4).</li>
         <li><strong>Inherited judgment.</strong> Every team uses PAIndemic's hand-tuned position score. Different weights might favor some forms of coordination.</li>
-        <li><strong>Our message designs are not the only ones possible.</strong> Better protocols, for example arranged meetings for card hand-offs, might make communication pay.</li>
         <li><strong>A simplified game.</strong> Four of the seven roles and no event cards. And <em>Pandemic</em> is a board game, not a model of real emergency response.</li>
       </ul>
 
       <h2>Next steps</h2>
       <ul>
-        <li>Coordinated rule-based teams, to test directly whether simple coordinated players can beat skilled independent ones.</li>
-        <li>The full grid at 5 and 6 Epidemic cards.</li>
-        <li>Arranged hand-off meetings for the goal-sharing team.</li>
-        <li>Learning agents (reinforcement learning) as a further level of individual skill. Not started.</li>
+        <li>The same three teams at 5 and 6 Epidemic cards.</li>
+        <li>A lower level of skill, such as PAIndemic's rule-based player, to see whether coordination helps weaker players more.</li>
       </ul>
 
       <div class="callout wide">
-        <p>In Pandemic, the best-coordinated teams were not the ones that talked the most, but the ones whose players worked from the same plan.</p>
+        <p>In Pandemic, equally skilled players did much better together when they all worked from the same plan, whether one planner made it or each player worked it out alone.</p>
         <p>
           Real emergency teams also coordinate specialists under limits of time, information and resources. A board game
           cannot tell us how they should work, but it does suggest a question worth asking of any team: does everyone share
-          the same picture of the plan, or only the same messages?
+          the same picture of the plan?
         </p>
       </div>
 
@@ -134,7 +100,6 @@
         <li>Sauma-Chacón, P. PAIndemic source code. <a href="https://github.com/BlopaSc/PAIndemic">github.com/BlopaSc/PAIndemic</a> (BSD 3-clause license).</li>
         <li>Leacock, M. (2008). <em>Pandemic</em> [board game]. Z-Man Games.</li>
         <li>Bernstein, D. S., Givan, R., Immerman, N. and Zilberstein, S. (2002). The complexity of decentralized control of Markov decision processes. <em>Mathematics of Operations Research</em>, 27(4), 819–840.</li>
-        <li>Crawford, V. P. and Sobel, J. (1982). Strategic information transmission. <em>Econometrica</em>, 50(6), 1431–1451.</li>
         <li>Schelling, T. C. (1960). <em>The Strategy of Conflict</em>. Harvard University Press.</li>
         <li>McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. <em>Psychometrika</em>, 12(2), 153–157.</li>
         <li>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <em>Journal of the American Statistical Association</em>, 22(158), 209–212.</li>

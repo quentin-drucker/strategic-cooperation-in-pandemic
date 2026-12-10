@@ -8,12 +8,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Strategic Cooperation in Pandemic</title>
-  <meta name="description" content="A COM 313 research project: do teams of computer players win the cooperative board game Pandemic through individual skill or through coordination?">
+  <meta name="description" content="A COM 313 research project: when equally skilled computer players team up in the cooperative board game Pandemic, how much does coordination add?">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/common.js"></script>
   <script type="module" src="js/hero.js"></script>
+  <script type="module" src="js/bind.js"></script>
 </head>
 <body>
   <!-- header -->
@@ -56,29 +57,29 @@
         and how much from coordination?
       </p>
       <p>
-        We built computer teams that differ in exactly one of those two things, then had every team play the same 100
-        shuffled deals at each team size. Some teams think one move ahead; others plan several moves ahead and simulate
-        the cards still to come. Some ignore each other, some exchange messages or promises, and one is directed by a single
-        planner for the whole team.
+        We gave every computer player the same brain, PAIndemic's planner, which searches several moves ahead and
+        simulates the cards still to come. Then we built three teams that differ only in how those players deal with
+        each other: each player for itself, each player imagining one plan for the team, or one planner moving everyone.
+        Every team played the same 100 shuffled deals at each team size.
       </p>
       <aside class="aside aside--red">
-        <strong>Scope so far</strong>
-        2,400 games at the introductory difficulty (4 epidemic cards), with 2, 3 and 4 players. Every game is checked
-        against the official rules: 0 violations. Harder difficulties and coordinated rule-based teams are still to come.
+        <strong>Scope</strong>
+        900 games at the introductory difficulty (4 epidemic cards), with 2, 3 and 4 players. Every game is checked
+        against the official rules: 0 violations.
       </aside>
 
       <div class="glance wide">
         <div>
-          <h3>Skill matters</h3>
-          <p>Teams that plan ahead cure about three times as many diseases as teams that pick the best-looking single move, which almost never win (2%, 1% and 0% of games).</p>
+          <h3>Alone, skill is not enough</h3>
+          <p>Players that plan only their own moves win <b data-v="win_rate|independent|2|pct"></b> of games with two players, but only <b data-v="win_rate|independent|4|pct"></b> with four.</p>
         </div>
         <div>
-          <h3>Planning for the team matters more as teams grow</h3>
-          <p>With four players, one shared plan wins 18% of deals against 3% for the same planners acting alone: on the same deals, 17 wins to 2.</p>
+          <h3>One plan helps most in big teams</h3>
+          <p>With four players, one planner for the whole team wins <b data-v="win_rate|centralized|4|pct"></b> of deals: on the same deals, <b data-p="only_team|centralized|independent|4|int"></b> wins to <b data-p="only_base|centralized|independent|4|int"></b> against the players acting alone.</p>
         </div>
         <div>
-          <h3>Talking was not enough</h3>
-          <p>Teams that announced their next moves, kept promises, or claimed goals did no better than teams that did not talk at all.</p>
+          <h3>Imagining the plan is enough</h3>
+          <p>PAIndemic's original players never share their plans, yet each plans for the whole team. They did about as well as one central planner.</p>
         </div>
       </div>
 

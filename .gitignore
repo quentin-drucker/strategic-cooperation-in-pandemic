@@ -11,3 +11,6 @@ paindemic/results/
 docs/private/
 # built website (python site/build_site.py)
 _site/
+
+# local Python environment (python3 -m venv .venv)
+.venv/

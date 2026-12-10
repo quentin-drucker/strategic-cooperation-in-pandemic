@@ -101,8 +101,6 @@
   .viol { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--bad); background: #3a1714; color: #ffd9d5; }
   details { margin-top: 8px; color: var(--muted); } summary { cursor: pointer; font-size: 13px; }
   details pre { margin: 6px 0 0; white-space: pre-wrap; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #b4c6d6; }
-  .msg { margin: 6px 0; padding: 6px 10px; background: #102a45; border-radius: 6px; }
-  .msg b { font-weight: 600; }
   .player { padding: 8px 0; } .player + .player { border-top: 1px dashed var(--rule); }
   .player .who { display: flex; align-items: center; gap: 8px; }
   .player .who em { font-style: normal; color: var(--muted); margin-left: auto; font-size: 13px; }
@@ -250,7 +248,7 @@ const COLOR = { blue: '#3c8dff', yellow: '#f5c518', black: '#3a4048', red: '#e84
 const PAWN = { MEDIC: '#f08a24', SCIENTIST: '#f2f2f2', RESEARCHER: '#9b6a3c', QUARANTINE_SPECIALIST: '#1f7a4d',
                DISPATCHER: '#d8459b', OPERATIONS_EXPERT: '#7cc242', CONTINGENCY_PLANNER: '#2aa9b8' };
 const RATE_TRACK = [2, 2, 2, 3, 3, 4, 4];
-const AGENT_LABEL = { talking: 'communicating planning', planning: 'planning', heuristic: 'heuristic', random: 'random' };
+const TEAM_LABEL = { paindemic: 'PAIndemic planner', independent: 'independent planner', centralized: 'centrally planned' };
 const steps = DATA.steps, cities = DATA.cities, meta = DATA.meta;
 const colors = Object.keys(steps[0].disease_cubes), pids = Object.keys(steps[0].players);
 const title = s => s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace('St Petersburg', 'St. Petersburg');
@@ -445,8 +443,6 @@ function render(i, animate) {
       ${(s.violations || []).map(v => `<p class="viol">Rule check failed: ${v}</p>`).join('')}
       ${s.game_log && s.game_log.trim() ? `<details><summary>Engine log for this step</summary><pre>${s.game_log.trim()}</pre></details>` : ''}
     </section>
-    ${s.messages.length ? `<section><h2>Team messages</h2>${s.messages.map(m =>
-      `<div class="msg"><b>${role(m.role)}</b>: ${m.text}</div>`).join('')}</section>` : ''}
     <section><h2>Hands</h2>${pids.map((pid, idx) => { const pl = s.players[pid];
       const sorted = pl.cards.slice().sort((a, b) => colors.indexOf(cities[a].color) - colors.indexOf(cities[b].color) || a.localeCompare(b));
       return `<div class="player ${idx === f.actor ? 'active' : ''}"><div class="who"><span class="dot" style="background:${PAWN[pl.role]}"></span>
@@ -505,7 +501,7 @@ document.addEventListener('keydown', e => {
 
 // ---------- Header ----------
 const firstBad = steps.findIndex(s => (s.violations || []).length);
-document.getElementById('summary').textContent = `${meta.players} ${AGENT_LABEL[meta.agent] || meta.agent} agents with ${meta.epidemics} epidemic cards (seed ${meta.seed}). `
+document.getElementById('summary').textContent = `${meta.players} ${TEAM_LABEL[meta.team] || meta.team} players with ${meta.epidemics} epidemic cards (seed ${meta.seed}). `
   + `The team ${meta.result === 'WON' ? 'won' : 'lost'} on turn ${meta.turns}.`;
 const check = document.getElementById('check');
 check.className = firstBad < 0 ? 'ok' : 'bad';

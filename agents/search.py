@@ -1,8 +1,7 @@
 """Search pieces shared by our planning agents.
 
-- plan(): one planning call with the stock PlanningPlayer budget, so every condition searches equally hard.
-- SoloView: a planning copy of the game in which teammates play only the moves they announced: none at all in the
-  Independent condition, their posted plans in the Decentralized condition.
+- plan(): one planning call with the stock PlanningPlayer budget, so every team searches equally hard.
+- SoloView: a planning copy of the game in which teammates do nothing (Independent).
 - team_astar(): PAIndemic's A* (paindemic/Pathfinding.py) copied, changed to keep every player's steps (Centralized).
 """
 import time
@@ -30,18 +29,17 @@ def plan(state, chooser, astar=Astar):
 
 
 class SoloView(Game):
-    """A game copy in which only player `self.me` searches over moves. On a teammate's turn, that teammate plays the
-    moves announced for it, `self.announced[(pid, turn)]`, skipping any that are no longer legal, and the rest of the
-    turn passes (draws and infections are skipped anyway while planning). Copies made by the search keep this class."""
+    """A game copy in which only player `self.me` searches over moves; teammates' turns pass without a move (draws
+    and infections are skipped anyway while planning). Copies made by the search keep this class."""
 
     def get_neighbors(self, skipDraws=False):
-        """Like Game.get_neighbors, but a state that lands on a teammate's turn plays it out and moves on, so the
-        search only ever branches on `me`'s moves."""
+        """Like Game.get_neighbors, but a state that lands on a teammate's turn skips ahead to `me`'s next turn, so
+        the search only ever branches on `me`'s moves."""
         assert skipDraws, 'teammates are skipped without their draws and infections, so ours must be skipped too'
         result = super().get_neighbors(skipDraws)
         for _, g, _ in result:
             if g.current_player != self.me:
-                play_teammates(g, self.me, self.announced)
+                skip_teammates(g, self.me)
         return result
 
 
@@ -51,20 +49,11 @@ def is_legal(game, step):
     return kwargs in game.players[game.current_player].available_actions(game).get(action, [])
 
 
-def play_teammates(g, me, announced):
-    """Advance planning copy `g` (at a teammate's turn, or at the end of `me`'s turn) to `me`'s next turn: each
-    teammate on the way plays the moves `announced` for it, skipping any no longer legal, and the rest of its turn
-    passes without draws or infections. Stops early if the game ends or someone must discard."""
+def skip_teammates(g, me):
+    """Advance planning copy `g` (at a teammate's turn, or at the end of `me`'s turn) to `me`'s next turn; teammates'
+    turns pass without moves, draws or infections. Stops early if the game has ended or someone must discard."""
     while g.turn_phase in (TurnPhase.ACTIONS, TurnPhase.DRAW) and not (
             g.current_player == me and g.turn_phase == TurnPhase.ACTIONS):
-        if g.turn_phase == TurnPhase.ACTIONS:
-            for step in announced.get((g.current_player, g.current_turn), ()):
-                if g.turn_phase != TurnPhase.ACTIONS:
-                    break
-                if is_legal(g, step):
-                    g.do_action(*step)
-            if g.turn_phase not in (TurnPhase.ACTIONS, TurnPhase.DRAW):
-                break  # the game was won, or someone must discard: a decision the search makes
         g.current_player = (g.current_player + 1) % len(g.players)
         g.current_turn += 1
         g.turn_phase = TurnPhase.NEW
@@ -72,11 +61,10 @@ def play_teammates(g, me, announced):
     g.id = hash(g.get_id())
 
 
-def solo_view(game, me, announced=None):
-    """Planning copy of `game` (unknown decks reshuffled, as the stock planner does) where only player `me` chooses
-    moves and teammates play `announced` = {(pid, turn): [(action, kwargs), ...]} (nothing if None)."""
+def solo_view(game, me):
+    """Planning copy of `game` (unknown decks reshuffled, as the stock planner does) where only player `me` moves."""
     state = game.copy(randomize=True)
-    state.__class__, state.me, state.announced = SoloView, me, announced or {}
+    state.__class__, state.me = SoloView, me
     return state
 
 

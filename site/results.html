@@ -52,7 +52,18 @@
         <details class="table-view"><summary>Show the numbers as a table</summary><div class="table-wrap" id="overview-table"></div></details>
         <figcaption class="figure__caption" id="fig-overview"><b>Figure 8.</b> All three teams, 4 Epidemic cards, 100 deals per team and team size. Point at a dot for its exact value.</figcaption>
       </figure>
-      <!-- findings: overview -->
+
+      <div class="finding" style="--c:var(--t-independent)">
+        <p class="finding__claim">Planning only for yourself gets worse as the team gets bigger.</p>
+        <p>
+          Independent planners win <b data-v="win_rate|independent|2|pct"></b> of games with two players,
+          <b data-v="win_rate|independent|3|pct"></b> with three and <b data-v="win_rate|independent|4|pct"></b> with four.
+          The two teams that plan for everyone hold up better at four players: <b data-v="win_rate|centralized|4|pct"></b> for
+          Centralized and <b data-v="win_rate|paindemic|4|pct"></b> for PAIndemic original. They also cure more there,
+          <b data-v="cures|centralized|4|n2"></b> and <b data-v="cures|paindemic|4|n2"></b> diseases per game, against
+          <b data-v="cures|independent|4|n2"></b> for Independent.
+        </p>
+      </div>
 
       <h2>Head to head on the same deals</h2>
       <p>
@@ -73,7 +84,32 @@
         <div class="chart" id="h2h"></div>
         <figcaption class="figure__caption" id="fig-h2h"><b>Figure 9.</b> For each pair of teams: deals won only by the first team (right) and only by the second (left), in each team's color. The last columns give the exact McNemar p-value for the wins and the average difference in cures per deal (sign-flip permutation test).</figcaption>
       </figure>
-      <!-- findings: head to head -->
+
+      <div class="finding" style="--c:var(--t-centralized)">
+        <p class="finding__claim">One plan for the whole team pays off, most of all with four players.</p>
+        <p>
+          With four players Centralized won <b data-p="only_team|centralized|independent|4|int"></b> deals that Independent lost
+          and lost <b data-p="only_base|centralized|independent|4|int"></b> that Independent won
+          (<span data-p="p_wins|centralized|independent|4|p"></span>), and cured
+          <b data-p="cure_diff|centralized|independent|4|diff"></b> more diseases per game. With two or three players that
+          difference in wins could be chance (<span data-p="p_wins|centralized|independent|2|p"></span> and
+          <span data-p="p_wins|centralized|independent|3|p"></span>). PAIndemic original shows the same pattern against
+          Independent at four players: <b data-p="only_team|paindemic|independent|4|int"></b> deals to
+          <b data-p="only_base|paindemic|independent|4|int"></b> (<span data-p="p_wins|paindemic|independent|4|p"></span>),
+          and <b data-p="cure_diff|paindemic|independent|4|diff"></b> cures per game.
+        </p>
+      </div>
+
+      <div class="finding" style="--c:var(--t-paindemic)">
+        <p class="finding__claim">A plan that each player only imagines does about as well as one that everyone follows.</p>
+        <p>
+          On the same deals, Centralized and PAIndemic original cannot be told apart at any team size. At four players the
+          win comparison is <span data-p="p_wins|centralized|paindemic|4|p"></span>, and Centralized cured
+          <b data-p="cure_diff|centralized|paindemic|4|diff"></b> more diseases per game
+          (<span data-p="p_cures|centralized|paindemic|4|p"></span>). At two and three players the win comparisons are
+          <span data-p="p_wins|centralized|paindemic|2|p"></span> and <span data-p="p_wins|centralized|paindemic|3|p"></span>.
+        </p>
+      </div>
 
       <h2>What these results do not show</h2>
       <ul>

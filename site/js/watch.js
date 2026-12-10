@@ -48,7 +48,12 @@ const W = 900, H = 320, M = { l: 48, r: 190, t: 16, b: 44 };
 const maxTurn = Math.max(...series.map((s) => s.meta.turns));
 const x = (t) => M.l + ((t - 1) / (maxTurn - 1)) * (W - M.l - M.r);
 const y = (o) => M.t + (1 - o / 8) * (H - M.t - M.b);
-const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Outbreaks per turn. Independent planners reach 8 outbreaks and lose on turn ${series[0].meta.turns}. The Centralized team stays below 8, cures all four diseases and wins on turn ${series[1].meta.turns}.` });
+const outcome = (s, i) => {
+  const end = s.points.at(-1), outbreaks = Math.min(end.outbreaks, 8), name = TEAMS[GAMES[i].key].name;
+  if (s.meta.result === "WON") return `${name}: ${outbreaks} outbreaks, cures all four diseases and wins on turn ${s.meta.turns}.`;
+  return `${name}: ${outbreaks >= 8 ? "reaches 8 outbreaks" : `${outbreaks} outbreaks and ${end.cures} of 4 cures`}, loses on turn ${s.meta.turns}.`;
+};
+const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Outbreaks per turn. ${series.map(outcome).join(" ")}` });
 document.getElementById("race").appendChild(svg);
 const grid = el("g", { class: "grid" }, svg);
 for (let o = 0; o <= 8; o += 2) {

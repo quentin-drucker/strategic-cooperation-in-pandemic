@@ -11,10 +11,11 @@ Every page's header (chapter route), footer and next-chapter link are filled in 
 match on every page: a page marks the spots with <!-- header -->, <!-- footer --> and <!-- next -->.
 
 Used by the deploy workflow (.github/workflows/pages.yml) and for local preview:
-    python site/build_site.py
+    python site/build_site.py                    # or --results other.csv to build from another results file
     python -m http.server --directory _site      # then open http://localhost:8000
 Standard library only.
 """
+import argparse
 import ast
 import csv
 import json
@@ -28,17 +29,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = ROOT / 'site', ROOT / '_site'
 COLORS = ['blue', 'yellow', 'black', 'red']
+RESULTS = ROOT / 'experiments/results/results.csv'
 REPLAYS = ['centralized_4p_seed14', 'independent_4p_seed14']  # the same deal played by two teams
 REPO = 'https://github.com/quentin-drucker/strategic-cooperation-in-pandemic'
 # (file, name on the route, one line for the home page's chapter list), in reading order
 CHAPTERS = [
     ('index.html', 'Overview', ''),
     ('game.html', 'The game', 'How Pandemic is played: the board, a turn, how diseases spread, and how teams win or lose.'),
-    ('question.html', 'The question', 'Why a cooperative game is a good place to study coordination, and what earlier research did.'),
-    ('teams.html', 'The teams', 'The eight computer teams we compare: how each one thinks, talks and decides.'),
+    ('question.html', 'The question', 'Why a cooperative game is a good place to study coordination, and the earlier work we build on.'),
+    ('teams.html', 'The teams', 'The three computer teams we compare: the same planner, three ways of dealing with teammates.'),
     ('method.html', 'Method', 'How we made the comparisons fair: same deals, same roles, same search budget.'),
     ('watch.html', 'Watch', 'Two recorded games on the same deal: four independent planners against one team plan.'),
-    ('results.html', 'Results', '2,400 games: what skill and coordination each did to win rates, cures and outbreaks.'),
+    ('results.html', 'Results', '900 games: what each kind of coordination did to win rates, cures and outbreaks.'),
     ('discussion.html', 'Discussion', 'What the results say about the question, the limits of the study, and what comes next.'),
 ]
 
@@ -81,12 +83,12 @@ def mean_ci(values):
     return m, m - 1.96 * sd / math.sqrt(n), m + 1.96 * sd / math.sqrt(n)
 
 
-def results():
-    """Summaries of every (team, players, epidemics) cell plus same-deal comparisons against Independent planners."""
-    rows = list(csv.DictReader(open(ROOT / 'experiments/results/results.csv', encoding='utf-8')))
+def results(path=RESULTS):
+    """Summaries of every (team, players, epidemics) cell plus same-deal comparisons between the teams."""
+    rows = list(csv.DictReader(open(path, encoding='utf-8')))
     cells = defaultdict(dict)
     for r in rows:
-        cells[r['condition'] + ('_rule' if r['tier'] == 'rule' else ''), int(r['players']), int(r['epidemics'])][int(r['seed'])] = r
+        cells[r['team'], int(r['players']), int(r['epidemics'])][int(r['seed'])] = r
     summary = []
     for (team, players, epi), games in sorted(cells.items()):
         g = list(games.values())
@@ -95,14 +97,11 @@ def results():
         stat = {k: mean_ci([float(r[k]) for r in g]) for k in ('cures', 'outbreaks', 'turns', 'action_efficiency', 'seconds')}
         summary.append(dict(team=team, players=players, epidemics=epi, games=len(g), wins=wins, win_rate=wins / len(g),
                             win_lo=lo, win_hi=hi, violations=sum(int(r['violations']) for r in g),
-                            errors=sum(bool(r['error']) for r in g), messages=sum(int(r['messages']) for r in g) / len(g),
+                            errors=sum(bool(r['error']) for r in g),
                             decision_seconds=sum(float(r['mean_decision_seconds']) for r in g) / len(g),
                             **{k: v[0] for k, v in stat.items()}, **{k + '_lo': v[1] for k, v in stat.items()},
                             **{k + '_hi': v[2] for k, v in stat.items()}))
-    # Same-deal comparisons: every team against Independent planners, plus the pairs the findings rely on.
-    pairs = [(t, 'independent') for t in sorted({k[0] for k in cells}) if t != 'independent'] + [
-        ('centralized', 'decentralized'), ('decentralized', 'cheap_talk'), ('centralized', 'centralized_own_hand'),
-        ('centralized', 'implicit')]
+    pairs = [('centralized', 'independent'), ('paindemic', 'independent'), ('centralized', 'paindemic')]
     paired = []
     for team, base_team in pairs:
         for players, epi in sorted({k[1:] for k in cells}):
@@ -264,7 +263,7 @@ def self_check():
     assert paired_permutation([1] * 20) < 0.001 and paired_permutation([1, -1] * 10) == 1.0
 
 
-def build():
+def build(results_csv=RESULTS):
     """Rebuild _site/ from scratch and return its path."""
     self_check()
     if OUT.exists():
@@ -280,7 +279,7 @@ def build():
     (OUT / 'data').mkdir()
     (OUT / 'img').mkdir(exist_ok=True)
     b = board()
-    (OUT / 'data/results.json').write_text(json.dumps(results()), encoding='utf-8')
+    (OUT / 'data/results.json').write_text(json.dumps(results(results_csv)), encoding='utf-8')
     (OUT / 'data/board.json').write_text(json.dumps(b), encoding='utf-8')
     (OUT / 'img/network.svg').write_text(network_svg(b), encoding='utf-8')
     for name in REPLAYS:
@@ -289,4 +288,6 @@ def build():
 
 
 if __name__ == '__main__':
-    print(f'Built {build()}')
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--results', type=Path, default=RESULTS, help='results CSV (default: experiments/results/results.csv)')
+    print(f'Built {build(ap.parse_args().results)}')

@@ -3,7 +3,7 @@
 Usage (from the repo root):
     python experiments/plot.py                                   # results.csv, 4 epidemics -> win_rate_4ep.png
     python experiments/plot.py --csv experiments/results/results.csv --epidemics 5 --title "..."
-Needs matplotlib (pip install matplotlib).
+Needs matplotlib (pip install -r requirements.txt).
 """
 import argparse
 import csv
@@ -16,38 +16,34 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from run import ROOT, wilson  # noqa: E402
 
-# (condition, tier) -> legend name and color; fixed order and colors (colorblind-checked palette), never cycled
+# team -> legend name and color; fixed order and colors (the website uses the same), never cycled
 TEAMS = [
-    (('independent', 'rule'), 'Rule-based, independent', '#257de0'),
-    (('independent', 'planning'), 'Planning, independent', '#f47230'),
-    (('decentralized', 'planning'), 'Planning, decentralized', '#00b894'),
-    (('centralized', 'planning'), 'Planning, centralized', '#f2a600'),
-    (('implicit', 'planning'), 'Planning, PAIndemic original', '#ee7fac'),
-    (('cheap_talk', 'planning'), 'Planning, talk without commitment', '#008a17'),
-    (('goal_sharing', 'planning'), 'Planning, goal sharing', '#6a4ce2'),
+    ('paindemic', 'PAIndemic original', '#ee7fac'),
+    ('independent', 'Independent', '#257de0'),
+    ('centralized', 'Centralized', '#f2a600'),
 ]
 TEXT, MUTED, GRID = '#191919', '#666666', '#e6e6e6'
 
 
 def load(path, epidemics):
-    """{(condition, tier, players): [won, ...]} for finished games at the given epidemic level."""
+    """{(team, players): [won, ...]} for finished games at the given epidemic level."""
     cells = defaultdict(list)
     with open(path, newline='') as f:
         for r in csv.DictReader(f):
             if not r['error'] and int(r['epidemics']) == epidemics:
-                cells[r['condition'], r['tier'], int(r['players'])].append(int(r['won']))
+                cells[r['team'], int(r['players'])].append(int(r['won']))
     return cells
 
 
 def plot(cells, out, title, epidemics):
     """Draw win rate (dot) and its 95% Wilson interval (whisker) per team, grouped by team size; save a PNG."""
-    sizes = sorted({k[2] for k in cells})
-    teams = [t for t in TEAMS if any((*t[0], n) in cells for n in sizes)]
+    sizes = sorted({k[1] for k in cells})
+    teams = [t for t in TEAMS if any((t[0], n) in cells for n in sizes)]
     fig, ax = plt.subplots(figsize=(10, 5.6), dpi=200)
     width = 0.8 / len(teams)
-    for i, ((cond, tier), name, color) in enumerate(teams):
+    for i, (team, name, color) in enumerate(teams):
         for g, n in enumerate(sizes):
-            games = cells.get((cond, tier, n))
+            games = cells.get((team, n))
             if not games:
                 continue
             x, rate = g + (i - (len(teams) - 1) / 2) * width, sum(games) / len(games)
@@ -55,9 +51,8 @@ def plot(cells, out, title, epidemics):
             ax.plot([x, x], [lo * 100, hi * 100], color=color, lw=2, solid_capstyle='round', zorder=2)
             ax.scatter([x], [rate * 100], s=70, color=color, edgecolors='white', linewidths=2, zorder=3,
                        label=name if g == 0 else None)
-            if n == sizes[-1]:  # direct labels on the largest teams only: the headline group
-                ax.annotate(f'{rate:.0%}', (x, hi * 100), xytext=(0, 4), textcoords='offset points',
-                            ha='center', va='bottom', fontsize=9, color=TEXT)
+            ax.annotate(f'{rate:.0%}', (x, hi * 100), xytext=(0, 4), textcoords='offset points',
+                        ha='center', va='bottom', fontsize=9, color=TEXT)
     deals = max(len(v) for v in cells.values())
     ax.set_xticks(range(len(sizes)), [f'{n} players' for n in sizes], fontsize=11, color=TEXT)
     ax.set_xlim(-0.5, len(sizes) - 0.5)

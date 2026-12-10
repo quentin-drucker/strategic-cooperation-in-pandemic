@@ -13,45 +13,31 @@ export const ROLE = {
   QUARANTINE_SPECIALIST: { name: "Quarantine Specialist", color: "#1F7A4D" },
 };
 
-// One entry per team in experiments/results/results.csv (condition, plus "_rule" for the rule-based tier).
-// The color and icon of a team are the same on every page and in every chart.
+// One entry per team in experiments/results/results.csv. The color and icon of a team are the same on every page
+// and in every chart.
 export const TEAMS = {
-  independent_rule: { name: "Rule-based, independent", short: "Rule-based", color: "#3057B1", icon: "solo", hollow: true },
-  independent: { name: "Planning, independent", short: "Independent", color: "#3057B1", icon: "solo" },
-  cheap_talk: { name: "Planning, talk without commitment", short: "Talk, no commitment", color: "#61C8A4", icon: "talk" },
-  decentralized: { name: "Planning, decentralized", short: "Decentralized", color: "#566609", icon: "promise" },
-  goal_sharing: { name: "Planning, goal sharing", short: "Goal sharing", color: "#BCA1ED", icon: "goals" },
-  centralized: { name: "Planning, centralized", short: "Centralized", color: "#A21470", icon: "hub" },
-  centralized_own_hand: { name: "Planning, centralized (own-hand cure rule)", short: "Centralized, own-hand rule", color: "#C06A65", icon: "hub-open" },
-  implicit: { name: "Planning, PAIndemic original", short: "PAIndemic original", color: "#EB9F2C", icon: "shared" },
+  independent: { name: "Independent", color: "#3057B1", icon: "solo" },
+  paindemic: { name: "PAIndemic original", color: "#EB9F2C", icon: "shared" },
+  centralized: { name: "Centralized", color: "#A21470", icon: "hub" },
 };
-export const TEAM_ORDER = ["independent_rule", "independent", "cheap_talk", "decentralized", "goal_sharing", "centralized", "centralized_own_hand", "implicit"];
+export const TEAM_ORDER = ["independent", "paindemic", "centralized"];
 
-// Team icon: four players as dots; the lines between them show how they coordinate.
-//   solo: no links. talk: dashed links (messages, no promise). promise: solid links (kept promises).
-//   goals: dotted links, square players (claimed territory). hub: one planner in the middle.
-//   hub-open: same planner, hollow (cure rule changed). shared: one imagined team plan (dashed ring).
+// Team icon: four players as dots. solo: no links. shared: one imagined team plan (dashed ring).
+// hub: one planner in the middle.
 export function teamIcon(key, size = 24) {
-  const t = TEAMS[key], c = t.color;
-  const P = [[5, 5], [19, 5], [19, 19], [5, 19]];
-  const dot = ([x, y]) => t.hollow ? `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="${c}" stroke-width="1.8"/>`
-    : `<circle cx="${x}" cy="${y}" r="3.3" fill="${c}"/>`;
-  const sq = ([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" rx="1" fill="${c}"/>`;
-  const ring = (dash) => `<path d="M5 5H19V19H5Z" fill="none" stroke="${c}" stroke-width="1.6" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
-  let body;
-  switch (t.icon) {
-    case "talk": body = ring("2.2 2.2") + P.map(dot).join(""); break;
-    case "promise": body = ring() + `<path d="M5 5L19 19M19 5L5 19" stroke="${c}" stroke-width="1.6"/>` + P.map(dot).join(""); break;
-    case "goals": body = ring("0.8 2") + P.map(sq).join(""); break;
-    case "hub": body = `<path d="M12 12L5 5M12 12L19 5M12 12L19 19M12 12L5 19" stroke="${c}" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="${c}"/>` + P.map(dot).join(""); break;
-    case "hub-open": body = `<path d="M12 12L5 5M12 12L19 5M12 12L19 19M12 12L5 19" stroke="${c}" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" fill="#F5F6F1" stroke="${c}" stroke-width="1.8"/>` + P.map(dot).join(""); break;
-    case "shared": body = `<circle cx="12" cy="12" r="10.5" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="2.4 2"/>` + P.map(dot).join(""); break;
-    default: body = P.map(dot).join("");
-  }
-  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+  const c = TEAMS[key].color;
+  const dots = [[5, 5], [19, 5], [19, 19], [5, 19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="${c}"/>`).join("");
+  const links = {
+    solo: "",
+    shared: `<circle cx="12" cy="12" r="10.5" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="2.4 2"/>`,
+    hub: `<path d="M12 12L5 5M12 12L19 5M12 12L19 19M12 12L5 19" stroke="${c}" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="${c}"/>`,
+  }[TEAMS[key].icon];
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${links}${dots}</svg>`;
 }
 
 export const teamTag = (key) => `<span class="team">${teamIcon(key)}<span>${TEAMS[key].name}</span></span>`;
+// <span data-team-icon="centralized" data-size="36"></span> anywhere on a page gets that team's icon.
+for (const e of document.querySelectorAll("[data-team-icon]")) e.innerHTML = teamIcon(e.dataset.teamIcon, +(e.dataset.size || 24));
 
 // ---------- Data ----------
 const cache = {};

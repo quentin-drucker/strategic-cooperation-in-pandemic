@@ -21,8 +21,9 @@ const series = data.map((d) => {
 
 // Tabs
 for (const [i, g] of GAMES.entries()) {
-  const m = series[i].meta, t = TEAMS[g.key];
-  document.getElementById(g.tab).innerHTML = `<b>${teamIcon(g.key)}${t.short} team</b><span>${m.result === "WON" ? "Won" : "Lost"} on turn ${m.turns}, ${m.result === "WON" ? "all four cures" : "8 outbreaks, no cures"}</span>`;
+  const m = series[i].meta, t = TEAMS[g.key], end = series[i].points.at(-1);
+  const cures = ["no cures", "1 cure", "2 cures", "3 cures"][end.cures];
+  document.getElementById(g.tab).innerHTML = `<b>${teamIcon(g.key)}${t.name} team</b><span>${m.result === "WON" ? "Won" : "Lost"} on turn ${m.turns}, ${m.result === "WON" ? "all four cures" : `${Math.min(end.outbreaks, 8)} outbreaks, ${cures}`}</span>`;
 }
 const frame = document.getElementById("replay"), open = document.getElementById("replay-open");
 const tabs = GAMES.map((g) => document.getElementById(g.tab));
@@ -30,7 +31,7 @@ tabs.forEach((tab, i) => {
   tab.addEventListener("click", () => {
     tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
     frame.src = tab.dataset.src; open.href = tab.dataset.src;
-    frame.title = `Replay of deal 14 by the ${TEAMS[GAMES[i].key].short} team`;
+    frame.title = `Replay of deal ${series[i].meta.seed} by the ${TEAMS[GAMES[i].key].name} team`;
   });
   tab.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -67,7 +68,7 @@ series.forEach((s, i) => {
   const last = pts[pts.length - 1];
   el("circle", { cx: x(last.turn), cy: y(last.outbreaks), r: 5.5, fill: c, stroke: "#F5F6F1", "stroke-width": 2 }, svg);
   const label = el("text", { x: x(last.turn) + 10, y: y(last.outbreaks) + (i ? 4 : -8), class: "value" }, svg);
-  label.textContent = `${TEAMS[GAMES[i].key].short}: ${s.meta.result === "WON" ? "won" : "lost"}, turn ${s.meta.turns}`;
+  label.textContent = `${TEAMS[GAMES[i].key].name}: ${s.meta.result === "WON" ? "won" : "lost"}, turn ${s.meta.turns}`;
   for (const cure of s.cureTurns) {
     const p = pts.find((q) => q.turn === cure.turn) || last, cx = x(cure.turn), cy = y(p.outbreaks) + 16;
     el("path", { d: `M${cx - 4} ${cy - 6}h8v4l3 7a2 2 0 0 1-2 3h-10a2 2 0 0 1-2-3l3-7z`, fill: DISEASE_HEX[cure.color], stroke: "#14202A", "stroke-width": 1 }, svg);
@@ -83,7 +84,7 @@ for (let t = 1; t <= maxTurn; t++) {
     cross.setAttribute("x1", x(t)); cross.setAttribute("x2", x(t)); cross.setAttribute("opacity", 0.35);
     tip(`<b>Turn ${t}</b><br>` + series.map((s, i) => {
       const p = s.points.find((q) => q.turn === t);
-      return `${TEAMS[GAMES[i].key].short}: ${p ? `${p.outbreaks} outbreaks, ${p.cures} cures` : "game over"}`;
+      return `${TEAMS[GAMES[i].key].name}: ${p ? `${p.outbreaks} outbreaks, ${p.cures} cures` : "game over"}`;
     }).join("<br>"), e.clientX, e.clientY);
   });
   hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); tip(null); });

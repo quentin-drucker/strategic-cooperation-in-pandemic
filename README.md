@@ -21,6 +21,7 @@ Carlo rollouts, same budget) and differ only in how they deal with teammates:
 | `experiments/` | `run.py` plays the experiment grid in parallel and writes one CSV row per game to `experiments/results/`. |
 | `verification/` | Our tools: game recorder, HTML replay viewer and independent rules checker. |
 | `site/` | The project website: the game explained, the teams, method, recorded games and results. `site/build_site.py` builds it into `_site/` from the results CSV, the board data and two replays in `site/replays/`; `.github/workflows/pages.yml` publishes it to GitHub Pages. |
+| `slides/` | `notes.md`: slide-by-slide outline and speaker notes for the class presentation. |
 
 ## Setup
 

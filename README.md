@@ -3,8 +3,10 @@
 COM 313 (Algorithmic Game Theory) final project.
 
 We study how much a team's success in the cooperative board game *Pandemic* depends on how well the players
-coordinate, with individual skill held fixed. Three CPU teams use the same planner (PAIndemic's A* search with Monte
-Carlo rollouts, same budget) and differ only in how they deal with teammates:
+coordinate, with individual skill held fixed. Three CPU teams use PAIndemic's planner (A* search with Monte Carlo
+rollouts) and the same goals. Each player may search 875 positions and 25 shuffles, one quarter of PAIndemic's
+published budget. Centralized spends every seat's quarter in its one search, so four players restore the full
+3,500 positions and 100 shuffles. The teams differ in whose moves a plan covers:
 
 | Team | How it plays |
 |---|---|
@@ -17,7 +19,7 @@ Carlo rollouts, same budget) and differ only in how they deal with teammates:
 | Folder | What it is |
 |---|---|
 | `paindemic/` | Game engine: [PAIndemic](https://github.com/BlopaSc/PAIndemic) by Pablo Sauma-Chacón (BSD 3-clause, see `paindemic/LICENSE.txt`), kept unmodified except that its Unity web client (`PandemicWeb/`, for one human playing alongside the AI) was removed; `Server.py` belonged to that client and is unused. Base game without event cards; random roles are drawn from Medic, Scientist, Researcher, Quarantine Specialist. |
-| `agents/` | The three teams (`agents.TEAMS`): the stock `PlanningPlayer`, `IndependentPlayer`, and `CentralPlanner` + `CentralizedPlayer`. |
+| `agents/` | The three teams (`agents.TEAMS`): `PAIndemicPlayer` (stock planner, per-player budget), `IndependentPlayer`, and `CentralPlanner` + `CentralizedPlayer` (one search spending every seat's budget). |
 | `experiments/` | `run.py` plays the experiment grid in parallel and writes one CSV row per game to `experiments/results/`. |
 | `verification/` | Our tools: game recorder, HTML replay viewer and independent rules checker. |
 | `site/` | The project website: the game explained, the teams, method, recorded games and results. `site/build_site.py` builds it into `_site/` from the results CSV, the board data and two replays in `site/replays/`; `.github/workflows/pages.yml` publishes it to GitHub Pages. |
@@ -59,13 +61,13 @@ English, with the engine's raw log, the board's tracks and every hand alongside.
 ## Run experiments
 
 ```
-python experiments/run.py                  # all three teams, 2-4 players, 4 epidemics, 100 seeds: 900 games
+python experiments/run.py                  # all three teams, 2-4 players, 4 epidemics, 200 seeds: 1,800 games
 python experiments/run.py --teams independent centralized --players 4 --epidemics 4 5 6 --seeds 20
 python experiments/run.py --summary-only
 python experiments/plot.py                 # win-rate chart, experiments/results/win_rate_4ep.png
 ```
 
-Each team plays the same seeds (so the same decks and roles) with the same search budget. Games run in parallel, one
+Each team plays the same seeds (so the same decks and roles). PAIndemic and Independent search 875 positions and 25 shuffles per plan; Centralized multiplies that by the number of players. Games run in parallel, one
 per CPU core (`--workers` to change), so a run takes roughly the total game time divided by the number of cores. Each
 CSV row holds win/loss, cures, outbreaks (capped at 8), turns, actions, action efficiency (cures per 100 actions), mean
 seconds per decision and rule violations. Rerunning a command skips games already in its CSV.

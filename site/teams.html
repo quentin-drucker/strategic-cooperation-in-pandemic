@@ -35,12 +35,12 @@
         commits to one.
       </p>
       <figure class="figure" aria-labelledby="fig-brains">
-        <svg viewBox="0 0 760 110" role="img" aria-label="Flowchart of a planning player: choose a goal, search sequences of actions toward it, test the best plans against 100 simulated card draws, carry out the plan's next action.">
+        <svg viewBox="0 0 760 110" role="img" aria-label="Flowchart of a planning player: choose a goal, search sequences of actions toward it, test the best plans against simulated card draws, carry out the plan's next action.">
           <g font-family="Big Shoulders, sans-serif">
             <g font-size="15" font-weight="600" fill="#14202A">
               <rect x="0" y="16" width="130" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="65" y="44" text-anchor="middle">choose a goal</text>
               <rect x="160" y="16" width="170" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="245" y="38" text-anchor="middle">search action</text><text x="245" y="54" text-anchor="middle">sequences (A*)</text>
-              <rect x="360" y="16" width="190" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="455" y="38" text-anchor="middle">test plans on 100</text><text x="455" y="54" text-anchor="middle">simulated card draws</text>
+              <rect x="360" y="16" width="190" height="46" rx="6" fill="#F5F6F1" stroke="#8F9B93"/><text x="455" y="38" text-anchor="middle">test plans on</text><text x="455" y="54" text-anchor="middle">simulated shuffles</text>
               <rect x="580" y="16" width="170" height="46" rx="6" fill="#14202A"/><text x="665" y="38" text-anchor="middle" fill="#F5F6F1">play the plan's</text><text x="665" y="54" text-anchor="middle" fill="#F5F6F1">next action</text>
             </g>
             <g stroke="#14202A" stroke-width="2" fill="none"><path d="M130 39h26M330 39h26M550 39h26"/></g>
@@ -48,11 +48,12 @@
             <text x="245" y="92" font-size="14" fill="#3F4C57" text-anchor="middle">goal: discover a cure, or survive the next turns</text>
           </g>
         </svg>
-        <figcaption class="figure__caption" id="fig-brains"><b>Figure 6.</b> How a planning player picks an action. Every plan gets the same budget: 3,500 searched positions and 100 simulated draws, PAIndemic's own settings.</figcaption>
+        <figcaption class="figure__caption" id="fig-brains"><b>Figure 6.</b> How a planning player picks an action. A PAIndemic or Independent plan searches 875 positions and 25 shuffles. Centralized multiplies that by the number of players, so four players restore the published budget of 3,500 positions and 100 shuffles.</figcaption>
       </figure>
       <p>
-        The search can branch on anyone's moves. The three teams differ in exactly that: whose moves a plan covers, and
-        whether teammates actually follow it.
+        The search can branch on anyone's moves. The three teams differ in whose moves a plan covers, whether teammates
+        actually follow it, and how wide the search is. PAIndemic and Independent each spend one player's budget.
+        Centralized spends every seat's budget in its one search.
       </p>
 
       <h2>Three teams</h2>

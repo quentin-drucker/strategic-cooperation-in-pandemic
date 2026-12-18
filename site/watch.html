@@ -14,6 +14,7 @@
   <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/site.css">
   <script type="module" src="js/common.js"></script>
+  <script type="module" src="js/bind.js"></script>
   <script type="module" src="js/watch.js"></script>
 </head>
 <body>
@@ -33,13 +34,13 @@
       <h2>Deal 14, played twice</h2>
       <p class="lede">
         These are real games from our experiments, recorded move by move: deal 14 with four players, once by four
-        Independent planners and once by the Centralized team. Every player in both games uses the same planner with the
-        same budget; only the coordination differs.
+        Independent planners and once by the Centralized team. Both use the same planner. Independent spends one player's
+        search; Centralized spends all four players' searches in one plan.
       </p>
       <aside class="aside aside--red">
         <strong>One deal, not the average</strong>
-        We chose this deal because it shows the difference clearly. Across all 100 deals at four players, Centralized
-        won 18 and Independent won 3; chapter 6 has the full picture.
+        We chose this deal because it shows the difference clearly. Across all 200 deals at four players, Centralized
+        won <b data-v="wins|centralized|4|int"></b> and Independent won <b data-v="wins|independent|4|int"></b>; chapter 6 has the full picture.
       </aside>
 
       <figure class="figure" aria-labelledby="fig-race">

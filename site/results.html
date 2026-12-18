@@ -8,7 +8,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Results | Strategic Cooperation in Pandemic</title>
-  <meta name="description" content="Results of 900 games: win rates, cures and outbreaks for three teams of computer players at 2, 3 and 4 players.">
+  <meta name="description" content="Results of 1,800 games: win rates, cures and outbreaks for three teams of computer players at 2, 3 and 4 players.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/site.css">
@@ -23,7 +23,7 @@
         <span class="chapter-band__no" aria-hidden="true">6</span>
         <div>
           <h1>Results</h1>
-          <p class="chapter-band__lede">900 games at the introductory difficulty: three teams, three team sizes, the same 100 deals each.</p>
+          <p class="chapter-band__lede">1,800 games at the introductory difficulty: three teams, three team sizes, the same 200 deals each.</p>
         </div>
       </div>
     </header>
@@ -31,7 +31,7 @@
     <div class="sheet">
       <h2>Every team at a glance</h2>
       <p class="lede">
-        Each dot is one team at one team size, over 100 deals; the line through it is the 95% interval. Switch the measure
+        Each dot is one team at one team size, over 200 deals; the line through it is the 95% interval. Switch the measure
         to see the same teams by cures, outbreaks, efficiency or thinking time.
       </p>
 
@@ -50,7 +50,7 @@
         <div class="chart" id="overview"></div>
         <p class="chart-note" id="overview-note"></p>
         <details class="table-view"><summary>Show the numbers as a table</summary><div class="table-wrap" id="overview-table"></div></details>
-        <figcaption class="figure__caption" id="fig-overview"><b>Figure 8.</b> All three teams, 4 Epidemic cards, 100 deals per team and team size. Point at a dot for its exact value.</figcaption>
+        <figcaption class="figure__caption" id="fig-overview"><b>Figure 8.</b> All three teams, 4 Epidemic cards, 200 deals per team and team size. Point at a dot for its exact value.</figcaption>
       </figure>
 
       <div class="finding" style="--c:var(--t-independent)">
@@ -67,9 +67,9 @@
 
       <h2>Head to head on the same deals</h2>
       <p>
-        All three teams use the same planner with the same budget per plan, so comparing two of them on the same deals
-        isolates the way they coordinate. Each bar counts the deals that only one of the two teams won; deals both won or
-        both lost cancel out.
+        All three teams use the same planner. PAIndemic and Independent spend one player's search on each plan.
+        Centralized spends every player's search in its one plan, so a larger team gives it a wider search. Each bar
+        counts the deals that only one of the two teams won; deals both won or both lost cancel out.
       </p>
 
       <figure class="figure" aria-labelledby="fig-h2h">
@@ -91,19 +91,23 @@
           With four players Centralized won <b data-p="only_team|centralized|independent|4|int"></b> deals that Independent lost
           and lost <b data-p="only_base|centralized|independent|4|int"></b> that Independent won
           (<span data-p="p_wins|centralized|independent|4|p"></span>), and cured
-          <b data-p="cure_diff|centralized|independent|4|diff"></b> more diseases per game. With two or three players that
-          difference in wins could be chance (<span data-p="p_wins|centralized|independent|2|p"></span> and
-          <span data-p="p_wins|centralized|independent|3|p"></span>). PAIndemic original shows the same pattern against
-          Independent at four players: <b data-p="only_team|paindemic|independent|4|int"></b> deals to
+          <b data-p="cure_diff|centralized|independent|4|diff"></b> more diseases per game. With two players it also won more
+          often (<span data-p="p_wins|centralized|independent|2|p"></span>), but the cures were essentially the same
+          (<b data-p="cure_diff|centralized|independent|2|diff"></b> per game, <span data-p="p_cures|centralized|independent|2|p"></span>).
+          With three players the win difference could be chance (<span data-p="p_wins|centralized|independent|3|p"></span>).
+          PAIndemic original beats Independent at four players too: <b data-p="only_team|paindemic|independent|4|int"></b> deals to
           <b data-p="only_base|paindemic|independent|4|int"></b> (<span data-p="p_wins|paindemic|independent|4|p"></span>),
-          and <b data-p="cure_diff|paindemic|independent|4|diff"></b> cures per game.
+          and <b data-p="cure_diff|paindemic|independent|4|diff"></b> cures per game. At two and three players that win
+          difference could be chance (<span data-p="p_wins|paindemic|independent|2|p"></span> and
+          <span data-p="p_wins|paindemic|independent|3|p"></span>).
         </p>
       </div>
 
       <div class="finding" style="--c:var(--t-paindemic)">
-        <p class="finding__claim">A plan that each player only imagines does about as well as one that everyone follows.</p>
+        <p class="finding__claim">A wider search did not pull Centralized ahead of the imagined team plan.</p>
         <p>
-          On the same deals, Centralized and PAIndemic original cannot be told apart at any team size. At four players the
+          Centralized searches once for the whole team and spends one share per player, so at four players its search is
+          four times as wide as PAIndemic's. On the same deals the two still cannot be told apart. At four players the
           win comparison is <span data-p="p_wins|centralized|paindemic|4|p"></span>, and Centralized cured
           <b data-p="cure_diff|centralized|paindemic|4|diff"></b> more diseases per game
           (<span data-p="p_cures|centralized|paindemic|4|p"></span>). At two and three players the win comparisons are
@@ -114,7 +118,7 @@
       <h2>What these results do not show</h2>
       <ul>
         <li>Whether any of this holds in harder games: every result here uses 4 Epidemic cards.</li>
-        <li>Fine differences: with 100 deals per cell, a win rate is only known to within about 5 to 10 percentage points either way, as the intervals in Figure 8 show.</li>
+        <li>Fine differences: with 200 deals per cell, a win rate is still only known to within about 5 percentage points either way, as the intervals in Figure 8 show.</li>
         <li>Whether a lower-skill player would gain more or less from coordination: every player here uses the same planner.</li>
       </ul>
     </div>

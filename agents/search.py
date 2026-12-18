@@ -10,21 +10,31 @@ from Game import Game, TurnPhase
 from MCTSModeling import MCTSModeling
 from Pathfinding import Astar, default_heuristic, default_mcts
 
-# Stock PlanningPlayer budget per planning call (paindemic/Players.py:97-99); every condition uses the same.
-EXPANDED_LIMIT = 3500
-ROLLOUTS = 100
+# Published PAIndemic budget for one plan (paindemic/Players.py). Each player spends a quarter of it.
+# Centralized spends one quarter per seat in a single search, so a team of four restores this full budget.
+STOCK_EXPANDED = 3500
+STOCK_ROLLOUTS = 100
+PER_PLAYER_EXPANDED = STOCK_EXPANDED // 4  # 875
+PER_PLAYER_ROLLOUTS = STOCK_ROLLOUTS // 4  # 25
 
 
-def plan(state, chooser, astar=Astar):
+def budget(seats):
+    """(positions, shuffles) one plan may spend. `seats` is 1 for a single player, or the team size for Centralized."""
+    return PER_PLAYER_EXPANDED * seats, PER_PLAYER_ROLLOUTS * seats
+
+
+def plan(state, chooser, astar=Astar, seats=1):
     """Search from `state` toward the goal `chooser` picks; returns (path, goal name).
 
     chooser(state) -> (heuristic, goal test, goal name), like PlanningPlayer.goal_heuristic_chooser.
     Plans ignore card draws (skipDraws=True); the Monte Carlo rollouts estimate their effect instead.
+    `seats` scales the budget: a Centralized plan passes the number of players, everyone else passes 1.
     """
-    mcts = MCTSModeling(initial_state=state, rollouts=ROLLOUTS)
+    expanded, rollouts = budget(seats)
+    mcts = MCTSModeling(initial_state=state, rollouts=rollouts)
     heuristic, goal, name = chooser(state)
     path, _, _ = astar(state, heuristic=heuristic, is_goal=goal, mcts_evaluation=mcts.predict,
-                       timeout=None, expanded_limit=EXPANDED_LIMIT, skipDraws=True)
+                       timeout=None, expanded_limit=expanded, skipDraws=True)
     return path, name
 
 

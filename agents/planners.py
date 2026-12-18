@@ -1,14 +1,35 @@
-"""Our two teams. Both plan with PAIndemic's own machinery and budget (A* search plus Monte Carlo rollouts over card
-draws); they differ from the stock PlanningPlayer, and from each other, only in whose moves a plan covers:
-- Independent: each player plans only its own moves, as if its teammates will do nothing.
-- Centralized: one planner plans the whole team's moves, and every player plays its part of that one plan.
+"""The three teams. All three use PAIndemic's planner unchanged: same goals, same position score, same cure rule.
+They differ in whose moves a plan covers, and in how the search budget is divided:
+
+- PAIndemic original: each player plans the whole team's moves, plays only its own, and spends one player's budget.
+- Independent: each player plans only its own moves, as if its teammates will do nothing, on one player's budget.
+- Centralized: one planner plans the whole team's moves and every player follows that plan. Its one search spends
+  every seat's budget, so a team of four searches as wide as PAIndemic's original published settings.
 """
 from functools import partial
 
 from Game import Player, PlayerRole
 from Heuristics import Heuristic
+from Pathfinding import Astar
 from Players import PlanningPlayer
 from agents.search import is_legal, plan, solo_view, team_astar
+
+
+class PAIndemicPlayer(PlanningPlayer):
+    """Stock PlanningPlayer. The only difference from paindemic/Players.py is the per-player search budget:
+    the goal chooser, the search, and the habit of replanning every turn are unchanged."""
+
+    def get_plan_step(self, game):
+        if not self.plan or self.last_planning != game.current_turn or self.last_planning_phase != game.turn_phase:
+            initial_state = game.copy(randomize=True)
+            self.plan, self.my_plan_name = plan(initial_state, PlanningPlayer.goal_heuristic_chooser, Astar)
+            self.last_planning = game.current_turn
+            self.last_planning_phase = game.turn_phase
+        if not self.plan:
+            print("Error making plan")
+            return None
+        step = self.plan.pop(0)
+        return step[0], step[1]
 
 
 class IndependentPlayer(PlanningPlayer):
@@ -69,7 +90,8 @@ class CentralPlanner:
     def next_step(self, game):
         """The (action, kwargs) the player to move should take, replanning first if the plan broke."""
         if self.broken(game):
-            self.plan, self.goal = plan(game.copy(randomize=True), PlanningPlayer.goal_heuristic_chooser, team_astar)
+            self.plan, self.goal = plan(game.copy(randomize=True), PlanningPlayer.goal_heuristic_chooser, team_astar,
+                                        seats=len(game.players))
             self.made_at = (game.infection_counter, game.outbreak_counter)
             if not self.plan:
                 raise RuntimeError(f'central planner found no plan on turn {game.current_turn}')

@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import agents  # noqa: E402,F401  (puts paindemic/ on sys.path)
 from Game import Game, Player, TurnPhase  # noqa: E402
 from Players import PlanningPlayer  # noqa: E402
-from agents.search import solo_view, team_astar  # noqa: E402
+from agents.search import STOCK_EXPANDED, STOCK_ROLLOUTS, budget, solo_view, team_astar  # noqa: E402
 
 
 def new_game(n, seed=3):
@@ -37,7 +37,14 @@ def test_team_astar_keeps_every_players_steps():
     assert {pid for pid, _ in path} == {0, 1}, path
 
 
+def test_budget_pools_the_seats():
+    """One player gets a quarter of the published budget. Four players, pooled, restore it exactly."""
+    assert budget(1) == (STOCK_EXPANDED // 4, STOCK_ROLLOUTS // 4)
+    assert budget(4) == (STOCK_EXPANDED, STOCK_ROLLOUTS)
+
+
 if __name__ == '__main__':
     test_solo_view_skips_teammates()
     test_team_astar_keeps_every_players_steps()
+    test_budget_pools_the_seats()
     print('agents self-checks passed')

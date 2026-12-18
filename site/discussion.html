@@ -23,7 +23,7 @@
         <span class="chapter-band__no" aria-hidden="true">7</span>
         <div>
           <h1>Discussion</h1>
-          <p class="chapter-band__lede">Equally skilled players, very different teams. What mattered was whether they worked from one plan.</p>
+          <p class="chapter-band__lede">Same planner, different ways of using it. What mattered was whether they worked from one plan.</p>
         </div>
       </div>
     </header>
@@ -31,8 +31,9 @@
     <div class="sheet">
       <h2>Back to the question</h2>
       <p class="lede">
-        How much of a team's success comes from individual skill, and how much from coordination? Every player in our
-        teams has the same skill, so every difference between the teams comes from coordination. The answer has two parts.
+        How much of a team's success comes from individual skill, and how much from coordination? Every player uses the
+        same planner and the same goals. Centralized also gets a wider search, one share per player pooled into its
+        single plan. The answer has two parts.
       </p>
       <p>
         <strong>Coordination matters more as the team grows.</strong> An independent planner assumes its teammates will do
@@ -43,9 +44,10 @@
       </p>
       <p>
         <strong>A plan that every player only imagines worked about as well as one that everyone follows.</strong>
-        PAIndemic's original players never share their plans. Each one plans for the whole team from the same position,
-        with the same method, and plays only its own part. On the same deals it could not be told apart from the
-        Centralized team (<span data-p="p_wins|paindemic|centralized|4|p"></span> for wins at four players).
+        PAIndemic's original players never share their plans. Each one plans for the whole team from the same position
+        and plays only its own part, on one player's search. Centralized follows one shared plan and, at four players,
+        searches four times as wide. On the same deals PAIndemic still could not be told apart from Centralized
+        (<span data-p="p_wins|paindemic|centralized|4|p"></span> for wins at four players).
       </p>
 
       <h2>What it says about algorithmic game theory</h2>
@@ -64,7 +66,7 @@
           <p>
             PAIndemic's original planner coordinates the way Schelling's focal points do (Schelling, 1960): identical
             players reasoning from the same public position tend to reach the same plan without saying a word. That was
-            enough to match an explicit central planner.
+            enough to match an explicit central planner, even though that planner searched more.
           </p>
         </div>
       </div>
@@ -72,9 +74,9 @@
       <h2>Limitations</h2>
       <ul>
         <li><strong>One difficulty level.</strong> All results use 4 Epidemic cards, the introductory setting. Harder games could change the picture.</li>
-        <li><strong>100 deals per cell.</strong> Same-deal comparisons help, but small differences between teams are not resolved.</li>
+        <li><strong>200 deals per cell.</strong> Same-deal comparisons help, but small differences between teams are not resolved.</li>
         <li><strong>One level of skill.</strong> Every player uses the same planner. Weaker or stronger players might gain more or less from coordinating.</li>
-        <li><strong>Thinking time is not equal.</strong> PAIndemic original searches the whole team's moves on every turn and takes the longest per decision. Centralized searches the same way, but only when its plan breaks, so its average decision is quicker than Independent's (chapter 4).</li>
+        <li><strong>Thinking time is not equal.</strong> Centralized's search grows with the team, so its decisions get slower: <b data-v="decision_seconds|centralized|2|s"></b> at two players and <b data-v="decision_seconds|centralized|4|s"></b> at four. At four players Independent stays at <b data-v="decision_seconds|independent|4|s"></b> and PAIndemic original at <b data-v="decision_seconds|paindemic|4|s"></b> (chapter 4).</li>
         <li><strong>Inherited judgment.</strong> Every team uses PAIndemic's hand-tuned position score. Different weights might favor some forms of coordination.</li>
         <li><strong>A simplified game.</strong> Four of the seven roles and no event cards. And <em>Pandemic</em> is a board game, not a model of real emergency response.</li>
       </ul>

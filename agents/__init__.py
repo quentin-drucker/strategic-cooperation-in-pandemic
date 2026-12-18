@@ -8,12 +8,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'paindemic'))
 
-from Players import PlanningPlayer  # noqa: E402
-from agents.planners import IndependentPlayer, centralized_team  # noqa: E402
+from agents.planners import IndependentPlayer, PAIndemicPlayer, centralized_team  # noqa: E402
 
-# team -> function that builds a team of n players. Every team plans with the same engine, search budget and seeds.
+# team -> function that builds a team of n players. Same engine and seeds. Each player gets one quarter of
+# PAIndemic's published search; Centralized spends all n quarters in its one search.
 TEAMS = {
-    'paindemic': lambda n: [PlanningPlayer() for _ in range(n)],  # stock PAIndemic planner, unchanged
+    'paindemic': lambda n: [PAIndemicPlayer() for _ in range(n)],
     'independent': lambda n: [IndependentPlayer() for _ in range(n)],
     'centralized': centralized_team,
 }

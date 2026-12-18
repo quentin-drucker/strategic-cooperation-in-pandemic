@@ -4,7 +4,7 @@ Writes one CSV row per game as soon as it finishes, so an interrupted run loses 
 and games already in the CSV are skipped. Every game is also checked against the official rules (column violations).
 
 Usage (from the repo root):
-    python experiments/run.py                               # all three teams, 2-4 players, 4 epidemics, 100 seeds
+    python experiments/run.py                               # all three teams, 2-4 players, 4 epidemics, 200 seeds
     python experiments/run.py --teams independent centralized --players 4 --epidemics 4 5 6 --seeds 20
     python experiments/run.py --summary-only
 """
@@ -96,7 +96,7 @@ def main():
     ap.add_argument('--teams', nargs='+', choices=list(TEAMS), default=list(TEAMS))
     ap.add_argument('--players', nargs='+', type=int, choices=[2, 3, 4], default=[2, 3, 4])
     ap.add_argument('--epidemics', nargs='+', type=int, choices=[4, 5, 6], default=[4])
-    ap.add_argument('--seeds', type=int, default=100, help='games per cell; seeds 1..N, the same for every team')
+    ap.add_argument('--seeds', type=int, default=200, help='games per cell; seeds 1..N, the same for every team')
     ap.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument('--out', default=os.path.join(ROOT, 'experiments', 'results', 'results.csv'))
     ap.add_argument('--summary-only', action='store_true', help='only print the summary of --out')

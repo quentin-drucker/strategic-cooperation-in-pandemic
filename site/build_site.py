@@ -38,9 +38,9 @@ CHAPTERS = [
     ('game.html', 'The game', 'How Pandemic is played: the board, a turn, how diseases spread, and how teams win or lose.'),
     ('question.html', 'The question', 'Why a cooperative game is a good place to study coordination, and the earlier work we build on.'),
     ('teams.html', 'The teams', 'The three computer teams we compare: the same planner, three ways of dealing with teammates.'),
-    ('method.html', 'Method', 'How we made the comparisons fair: same deals, same roles, same search budget.'),
+    ('method.html', 'Method', 'How we made the comparisons fair: same deals, same roles, and a search budget pooled for the central planner.'),
     ('watch.html', 'Watch', 'Two recorded games on the same deal: four independent planners against one team plan.'),
-    ('results.html', 'Results', '900 games: what each kind of coordination did to win rates, cures and outbreaks.'),
+    ('results.html', 'Results', '1,800 games: what each kind of coordination did to win rates, cures and outbreaks.'),
     ('discussion.html', 'Discussion', 'What the results say about the question, the limits of the study, and what comes next.'),
 ]
 

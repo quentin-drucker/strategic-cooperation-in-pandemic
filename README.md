@@ -83,3 +83,7 @@ python test_rules_check.py          # proves the checker catches deliberately br
 
 Known difference from the printed rules: after the 8th outbreak the engine finishes the current infection step
 before declaring the loss, so recorded outbreak counts can exceed 8 (win/loss is unaffected).
+
+## License
+
+Our own work is under the [MIT License](LICENSE), by Quentin Drucker and Emmett Manning. Not covered: `paindemic/` by Pablo Sauma-Chacón (BSD 3-clause, see [its license](paindemic/LICENSE.txt)) and the fonts in `site/fonts/` (SIL OFL 1.1).

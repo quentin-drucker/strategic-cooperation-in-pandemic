@@ -74,6 +74,7 @@ def plot(cells, out, title, epidemics):
 
 
 def main():
+    """Parse the command-line options and draw the win-rate chart from a results CSV."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--csv', default=os.path.join(ROOT, 'experiments', 'results', 'results.csv'))
     ap.add_argument('--epidemics', type=int, default=4)

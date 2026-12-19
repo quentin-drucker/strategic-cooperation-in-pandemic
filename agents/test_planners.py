@@ -10,6 +10,7 @@ from agents.search import STOCK_EXPANDED, STOCK_ROLLOUTS, budget, solo_view, tea
 
 
 def new_game(n, seed=3):
+    """Set up an n-player game from a fixed seed and advance it to the first player's action phase."""
     game = Game([Player() for _ in range(n)], log_game=False)
     game.setup(seed=seed)
     game.game_advance()  # to the first player's ACTIONS phase

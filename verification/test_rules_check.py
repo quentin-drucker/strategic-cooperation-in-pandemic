@@ -9,10 +9,12 @@ from rules_check import check_game  # noqa: E402
 
 
 def first(snaps, pred):
+    """Return the index of the first snapshot that satisfies pred."""
     return next(i for i, s in enumerate(snaps) if pred(s))
 
 
 def corrupted(snaps, i, mutate):
+    """Apply `mutate` to snapshot i of a copy of the game and return the violations the checker finds."""
     bad = copy.deepcopy(snaps)
     mutate(bad[i])
     return check_game(bad, 4)

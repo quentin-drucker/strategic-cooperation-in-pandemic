@@ -29,11 +29,16 @@ def clip(ring, keep_left):
 
 
 def cross(a, b):
+    """Return the point where the segment from a to b crosses the seam meridian LON0."""
     t = (LON0 - a[0]) / (b[0] - a[0])
     return [LON0, a[1] + t * (b[1] - a[1])]
 
 
 def to_path(ring, shift):
+    """Project a lon/lat ring, shifted by `shift` degrees, to view-box coordinates and return it as an SVG path.
+
+    Consecutive duplicate points are dropped; a ring left with fewer than 3 points returns an empty string.
+    """
     pts, last = [], None
     for lon, lat in ring:
         p = (round((lon + shift - LON0) / 360 * W, 1), round((LAT_TOP - lat) / (LAT_TOP - LAT_BOTTOM) * H, 1))
@@ -46,6 +51,7 @@ def to_path(ring, shift):
 
 
 def main():
+    """Read the GeoJSON file named on the command line and print the combined SVG path, leaving out Antarctica."""
     features = json.load(open(sys.argv[1], encoding='utf-8'))['features']
     parts = []
     for f in features:

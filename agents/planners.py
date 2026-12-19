@@ -20,6 +20,7 @@ class PAIndemicPlayer(PlanningPlayer):
     the goal chooser, the search, and the habit of replanning every turn are unchanged."""
 
     def get_plan_step(self, game):
+        """Return the next (action, kwargs) of the player's team plan, replanning at the start of each turn or phase."""
         if not self.plan or self.last_planning != game.current_turn or self.last_planning_phase != game.turn_phase:
             initial_state = game.copy(randomize=True)
             self.plan, self.my_plan_name = plan(initial_state, PlanningPlayer.goal_heuristic_chooser, Astar)
@@ -38,6 +39,7 @@ class IndependentPlayer(PlanningPlayer):
 
     @staticmethod
     def goal_turn_over(game, turn):
+        """Goal test for the survive plan: True once the game has moved past the given turn."""
         return game.current_turn > turn
 
     @classmethod
@@ -73,11 +75,13 @@ class CentralPlanner:
     """
 
     def __init__(self):
+        """Start with no plan, so the first request for a step triggers planning."""
         self.plan = []  # [(pid, (action, kwargs)), ...]
         self.goal = None
         self.made_at = None  # (epidemics, outbreaks) when the plan was made
 
     def broken(self, game):
+        """True if the current plan can no longer be followed and the team must replan (see the class docstring)."""
         if not self.plan:
             return True
         pid, step = self.plan[0]
@@ -102,13 +106,16 @@ class CentralizedPlayer(Player):
     """Takes its moves from the team's CentralPlanner instead of choosing them itself."""
 
     def __init__(self, planner):
+        """Store the CentralPlanner shared by the whole team."""
         super().__init__()
         self.planner = planner
 
     def request_action(self, game):
+        """Return the next (action, kwargs) from the shared team plan."""
         return self.planner.next_step(game)
 
     def request_discard(self, game):
+        """Return the card the shared plan discards when this player is over the hand limit."""
         return self.planner.next_step(game)[1]['discard']
 
 

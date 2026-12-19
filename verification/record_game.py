@@ -78,6 +78,7 @@ def play(players, n_epidemics=4, seed=1, roles=None, max_steps=5000):
 
 
 def write_replay(snaps, meta, out):
+    """Write a standalone HTML replay to `out` by embedding the recorded steps and city data in viewer.html."""
     data = {'meta': meta, 'steps': snaps,
             'cities': {n: {'color': c['color'], 'connects': c['connects']} for n, c in city_cards.items()}}
     with open(os.path.join(HERE, 'viewer.html'), encoding='utf-8') as f:
@@ -88,6 +89,7 @@ def write_replay(snaps, meta, out):
 
 
 def main():
+    """Play one game with the chosen options, check it against the rules, and save its replay."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--team', choices=list(TEAMS), default='paindemic')
     ap.add_argument('--players', type=int, choices=[2, 3, 4], default=4)

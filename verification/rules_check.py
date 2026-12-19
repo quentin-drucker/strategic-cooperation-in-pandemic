@@ -16,14 +16,17 @@ MOVES = {'drive_ferry', 'direct_flight', 'charter_flight', 'shuttle_flight', 'sp
 
 
 def hands(s):
+    """Return the players of snapshot s keyed by integer player id."""
     return {int(pid[1:]): p for pid, p in s['players'].items()}
 
 
 def cubes(s, city, color):
+    """Return the number of `color` cubes in `city` in snapshot s."""
     return s['cities'][city]['disease_cubes'][color]
 
 
 def board_cubes(s, color):
+    """Return the total number of `color` cubes on the board in snapshot s."""
     return sum(c['disease_cubes'][color] for c in s['cities'].values())
 
 
@@ -83,6 +86,7 @@ def check_state(s, n_epidemics):
 
 
 def check_setup(s, n_players):
+    """Check the starting position: hand sizes, locations, initial infections, research station and first player."""
     v = []
     for p in s['players'].values():
         if len(p['cards']) != 6 - n_players:
@@ -101,6 +105,7 @@ def check_setup(s, n_players):
 
 
 def check_action(prev, cur, act):
+    """Check that one player action was legal and had only the effects the rules allow."""
     v = []
     pid, a, k = act['player'], act['action'], act['kwargs']
     P, C = hands(prev), hands(cur)
@@ -117,6 +122,7 @@ def check_action(prev, cur, act):
         v.append(f'{a} moved the player')
 
     def spent(card):  # card was in hand before, gone after, now on the player discard pile
+        """True if the acting player discarded `card` to pay for this action."""
         return card in me0['cards'] and card not in me1['cards'] and card in cur['player_deck']['discard']
 
     if a == 'drive_ferry':
@@ -151,6 +157,7 @@ def check_action(prev, cur, act):
 
 
 def check_draw(prev, cur):
+    """Check the draw phase: two cards drawn, and any epidemic resolved correctly."""
     v = []
     pid = prev['current_player']
     epidemics = cur['infections'] - prev['infections']
@@ -182,6 +189,7 @@ def check_draw(prev, cur):
 
 
 def check_infect(prev, cur):
+    """Check the infection step: cards drawn, cubes placed, outbreaks, and the pass to the next player."""
     v = []
     rate = prev['infection_rate']
     before, after = prev['infection_deck']['discard'], cur['infection_deck']['discard']
@@ -211,6 +219,7 @@ def check_infect(prev, cur):
 
 
 def check_transition(prev, cur):
+    """Check the step from snapshot prev to cur with the rules for that kind of step."""
     kind = cur['kind']
     if kind == 'start':
         return [] if cur['remaining_actions'] == 4 else [f'turn started with {cur["remaining_actions"]} actions']

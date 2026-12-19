@@ -84,6 +84,7 @@ def summarize(path):
         lo, hi = wilson(wins, n)
 
         def mean(col):
+            """Average a numeric column over the finished games in this cell."""
             return sum(float(r[col]) for r in rows) / n if n else float('nan')
         print(f'{key[0]:<12} {key[1]:>2} {key[2]:>2} {n:>5} {f"{wins / max(n, 1):.0%} ({lo:.0%}-{hi:.0%})":>21} '
               f'{mean("cures"):>5.2f} {mean("outbreaks"):>5.2f} {mean("turns"):>5.1f} {mean("action_efficiency"):>5.2f} '
@@ -92,6 +93,7 @@ def summarize(path):
 
 
 def main():
+    """Parse the command-line options, play every game not already in the CSV, and print the summary table."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--teams', nargs='+', choices=list(TEAMS), default=list(TEAMS))
     ap.add_argument('--players', nargs='+', type=int, choices=[2, 3, 4], default=[2, 3, 4])
